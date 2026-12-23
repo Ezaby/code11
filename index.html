@@ -1,214 +1,516 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CODE 11 — شفرة البريكس</title>
-<meta name="description" content="لعبة محاكاة بريكس جماعية لايف لتدريب الشباب — المرحلة 1">
+<meta name="description" content="لعبة محاكاة بريكس جماعية لايف لتدريب الشباب: وفود، تفاوض، أزمات، وشفرة لا تُفك إلا بالتوافق.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Cairo,system-ui,sans-serif;background:#0d0f14;color:#f5efe0;min-height:100vh}
-main{max-width:640px;margin:auto;padding:20px 16px 40px}
-h1{font-size:34px;margin:10px 0 2px;font-weight:900}h1 b{color:#e8b93e}
-.sub{color:#b9b2a0;margin:0 0 22px}
-.card{background:#171a22;border:1px solid #2a2e3a;border-radius:18px;padding:18px;margin:14px 0}
-button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:14px 18px;cursor:pointer;min-height:52px}
-.gold{background:#e8b93e;color:#17130a;width:100%}
-.ghost{background:transparent;color:#f5efe0;border:1px solid #3a3f50;width:100%}
-input{font:inherit;width:100%;padding:13px;border-radius:12px;border:1px solid #3a3f50;background:#0d0f14;color:#fff;margin:6px 0 12px}
-label{font-weight:700;font-size:14px;color:#cfc8b4}
-.hidden{display:none!important}
-.code{font-size:56px;font-weight:900;letter-spacing:6px;text-align:center;color:#e8b93e;direction:ltr}
-.seats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.seat{border:1px solid #2a2e3a;border-radius:16px;padding:16px;text-align:center;background:#12151d}
-.seat .flag{font-size:40px}.seat .name{font-weight:900;font-size:20px}
-.seat .who{color:#b9b2a0;min-height:24px}.seat.in{border-color:#e8b93e}
-.seat .st{font-weight:800;color:#8fd18f}.seat .st.wait{color:#b9b2a0}
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pick button{background:#12151d;color:#fff;border:1px solid #3a3f50}
+main{max-width:680px;margin:auto;padding:16px 14px 90px}main.wide{max-width:1100px}
+h1{font-size:32px;margin:8px 0 2px;font-weight:900}h1 b,.gold-t{color:#e8b93e}
+.sub{color:#b9b2a0;margin:0 0 16px}
+.card{background:#171a22;border:1px solid #2a2e3a;border-radius:18px;padding:16px;margin:12px 0}
+button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:12px 16px;cursor:pointer;min-height:50px}
+.gold{background:#e8b93e;color:#17130a;width:100%}.ghost{background:transparent;color:#f5efe0;border:1px solid #3a3f50}
+.small{padding:8px 12px;min-height:42px;font-size:14px}
+input,select,textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid #3a3f50;background:#0d0f14;color:#fff;margin:6px 0 12px}
+label{font-weight:700;font-size:14px;color:#cfc8b4}.hidden{display:none!important}
+.code{font-size:54px;font-weight:900;letter-spacing:6px;text-align:center;color:#e8b93e;direction:ltr}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.seat{border:1px solid #2a2e3a;border-radius:16px;padding:12px;text-align:center;background:#12151d}
+.seat.in{border-color:#e8b93e}.seat .flag{font-size:34px}.seat .name{font-weight:900}
+.seat .who{color:#b9b2a0;font-size:13px;min-height:20px}.seat .st{font-weight:800;color:#8fd18f;font-size:13px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:8px 0}
+.pick button{background:#12151d;color:#fff;border:1px solid #3a3f50;padding:10px 6px;font-size:15px}
 .pick button.sel{border-color:#e8b93e;background:#241d0d}
-.decision{width:100%;text-align:right;background:#12151d;color:#fff;border:1px solid #3a3f50;margin:8px 0}
-.decision small{display:block;color:#b9b2a0;font-weight:400}
-.decision.sel{border-color:#e8b93e;background:#241d0d}
+.decision{width:100%;text-align:right;background:#12151d;color:#fff;border:1px solid #3a3f50;margin:7px 0}
+.decision small{display:block;color:#b9b2a0;font-weight:400}.decision.sel{border-color:#e8b93e;background:#241d0d}
 .news{background:#3a1414;border:1px solid #7a2b2b;border-radius:14px;padding:12px 16px;font-weight:800}
-.result{text-align:center;font-size:22px;font-weight:900;line-height:1.7}
-.symbol{font-size:64px;color:#e8b93e;font-weight:900;direction:ltr}
-.meter{height:10px;background:#262a36;border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;background:#e8b93e;transition:width .6s}
-.row{display:flex;justify-content:space-between;font-weight:700;margin-top:10px}
-.err{color:#ff9a9a;font-weight:700;min-height:24px}
-.big{font-size:20px}
-@media(min-width:900px){main.wide{max-width:980px}.code{font-size:84px}}
-</style>
-</head>
-<body>
-<main id="app">
+.ticker{background:#17130a;border:1px solid #e8b93e;border-radius:12px;padding:8px 12px;font-weight:700;overflow:hidden;white-space:nowrap}
+.meter{height:10px;background:#262a36;border-radius:99px;overflow:hidden;flex:1}.meter i{display:block;height:100%;background:#e8b93e;transition:width .6s}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;margin-top:8px}
+.err{color:#ff9a9a;font-weight:700;min-height:22px}.ok{color:#8fd18f;font-weight:800}
+.symbol{display:inline-block;font-size:30px;color:#e8b93e;font-weight:900;direction:ltr;border:2px dashed #3a3f50;border-radius:14px;padding:6px 16px;margin:4px}
+.symbol.got{border-style:solid;border-color:#e8b93e;background:#241d0d}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 6px;border-bottom:1px solid #2a2e3a;text-align:right}
+.badge{display:inline-block;background:#241d0d;border:1px solid #e8b93e;color:#e8b93e;border-radius:99px;padding:2px 12px;font-weight:800;margin:3px}
+.phase{font-size:20px;font-weight:900;text-align:center}
+.timer{font-size:26px;font-weight:900;color:#e8b93e;text-align:center;direction:ltr}
+svg.map{width:100%;height:auto;background:#10131b;border-radius:16px;border:1px solid #2a2e3a}
+details summary{cursor:pointer;font-weight:800;padding:6px 0}
+.rel{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;margin:6px 0}
+.rel input{width:70px;margin:0;padding:8px}
+@media(min-width:900px){.code{font-size:80px}}
+</style></head><body><main id="app">
 <h1>CODE <b>11</b> — شفرة البريكس</h1>
-<p class="sub">المرحلة 1: جلسة لايف، وفدان، وقرار واحد. الشفرة لا تُفك إلا بالتوافق.</p>
+<p class="sub">كل وفد معاه جزء من الشفرة، ومش هتتفك إلا بالتوافق. ممتعة أولًا، والتعلم من القرارات.</p>
+<div class="ticker hidden" id="ticker"></div>
 
 <section id="home">
-  <div class="card">
-    <button class="gold" id="createBtn">أنا المدرب — أنشئ جلسة وشاشة عرض</button>
+ <div class="card"><h3>أنا المدرب</h3>
+  <label>حجم الجلسة</label>
+  <div class="pick" id="modePick">
+   <button data-m="5" class="sel">صغيرة: 5 دول</button>
+   <button data-m="11">كاملة: 11 دولة + شركاء</button>
   </div>
-  <div class="card">
-    <label for="joinCode">كود الجلسة</label>
-    <input id="joinCode" inputmode="numeric" maxlength="4" placeholder="مثال: 4821" autocomplete="off">
-    <label for="nick">اسمك المستعار</label>
-    <input id="nick" maxlength="20" placeholder="من غير بيانات شخصية" autocomplete="off">
-    <label>اختار وفدك</label>
-    <div class="pick" id="pick">
-      <button type="button" data-d="egypt">🇪🇬 مصر</button>
-      <button type="button" data-d="china">🇨🇳 الصين</button>
-    </div>
-    <p class="err" id="err"></p>
-    <button class="gold" id="joinBtn">ادخل الجلسة</button>
+  <label>المستوى الافتراضي</label>
+  <div class="pick" id="lvlPick">
+   <button data-l="explorer">مستكشف</button>
+   <button data-l="negotiator" class="sel">مفاوض</button>
+   <button data-l="decider">صانع قرار</button>
   </div>
+  <button class="gold" id="createBtn">أنشئ جلسة وشاشة عرض</button>
+  <button class="ghost" id="soloBtn" style="width:100%;margin-top:8px">تجربة لوحدك ضد الكمبيوتر</button>
+ </div>
+ <div class="card"><h3>أنا لاعب في وفد</h3>
+  <label>كود الجلسة</label><input id="joinCode" inputmode="numeric" maxlength="4" placeholder="مثال: 4821">
+  <label>اسمك المستعار</label><input id="nick" maxlength="20" placeholder="من غير بيانات شخصية">
+  <label>وفدك</label><div class="pick" id="pick"></div>
+  <label>دورك جوه الوفد</label>
+  <div class="pick" id="rolePick">
+   <button data-r="متحدث" class="sel">متحدث</button><button data-r="اقتصادي">اقتصادي</button>
+   <button data-r="دبلوماسي">دبلوماسي</button><button data-r="محلل">محلل</button>
+  </div>
+  <details><summary>اختبار سريع 3 أسئلة يقترح مستواك</summary><div id="quiz"></div>
+  <button class="ghost small" id="quizBtn">اقترح مستواي</button> <span id="quizOut" class="ok"></span></details>
+  <p class="err" id="err"></p>
+  <button class="gold" id="joinBtn">ادخل الجلسة</button>
+ </div>
+ <div class="card"><h3>يعني إيه؟</h3><div id="glossary"></div></div>
 </section>
 
 <section id="live" class="hidden">
-  <div class="card">
-    <div style="text-align:center;color:#b9b2a0;font-weight:700">كود الجلسة</div>
-    <div class="code" id="showCode"></div>
-    <div style="text-align:center" id="roleLine"></div>
-  </div>
-  <div class="seats" id="seats"></div>
-
-  <div class="card" id="playCard">
-    <p class="news">خبر عاجل: تعطل الشحن رفع تكلفة التجارة بين البلدين. كل وفد يختار قراره دلوقتي.</p>
-    <div id="decisions"></div>
-    <p class="err" id="playErr"></p>
-    <button class="gold hidden" id="confirmBtn">أكّد القرار</button>
-    <p id="waitLine" style="text-align:center;color:#b9b2a0;font-weight:700"></p>
-  </div>
-
-  <div class="card hidden" id="resultCard">
-    <div class="result" id="resultText"></div>
-    <div class="row"><span>الثقة الدبلوماسية</span><span id="trustVal"></span></div>
-    <div class="meter"><i id="trustBar"></i></div>
-    <div class="row"><span>الاقتصاد</span><span id="econVal"></span></div>
-    <div class="meter"><i id="econBar"></i></div>
-  </div>
-
-  <button class="ghost hidden" id="resetBtn">جولة جديدة (المدرب)</button>
+ <div class="card">
+  <div style="text-align:center;color:#b9b2a0;font-weight:700">كود الجلسة</div>
+  <div class="code" id="showCode"></div>
+  <div style="text-align:center" id="roleLine"></div>
+  <div class="phase" id="phaseLine"></div>
+  <div class="timer hidden" id="timer"></div>
+  <div style="text-align:center" id="symbols"></div>
+ </div>
+ <div class="card"><h3>الخريطة وخطوط التحالف</h3><div id="map"></div></div>
+ <div class="grid" id="seats"></div>
+ <div class="card hidden" id="myCard"></div>
+ <div class="card hidden" id="playCard"></div>
+ <div class="card hidden" id="trainerCard"></div>
+ <div class="card hidden" id="reportCard"></div>
+ <button class="ghost small" id="soundBtn">الصوت: شغال</button>
 </section>
 </main>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
-/* كل معادلات التأثير هنا — قابلة للتعديل من مكان واحد */
-const CONFIG = {
-  start: { trust: 50, economy: 50 },
-  decisions: {
-    trade:   { title: "اتفاقية تجارة بالعملات المحلية", hint: "تأثير متوقع: ثقة +10، اقتصاد +8 لو الطرف التاني وافق على تعاون", coop: true,  trust: 10, economy: 8 },
-    project: { title: "مشروع مشترك في البنية التحتية",   hint: "تأثير متوقع: ثقة +8، اقتصاد +12 لو الطرف التاني وافق على تعاون", coop: true,  trust: 8,  economy: 12 },
-    freeze:  { title: "تجميد التعاون",                    hint: "تأثير متوقع: ثقة −15، اقتصاد −6، ومفيش رمز شفرة",               coop: false, trust: -15, economy: -6 }
+/* ===== كل معادلات التأثير هنا — JSON واحد قابل للتعديل ===== */
+const CONFIG={
+ rounds:4, codeMin:35, start:{economy:55,food:55,energy:55,trust:50},
+ decisions:{
+  wheat:{t:"تصدير قمح",coop:1,needAccept:1,self:{economy:4,food:-5},other:{food:12,trust:4},rel:8,third:-2},
+  energy:{t:"تصدير طاقة",coop:1,needAccept:1,self:{economy:7,energy:-5},other:{energy:12,trust:4},rel:8,third:-2},
+  loan:{t:"قرض تنموي",coop:1,needAccept:1,self:{economy:-4,trust:6},other:{economy:10,trust:5},rel:10,third:0},
+  trade:{t:"اتفاقية تجارة بالعملات المحلية",coop:1,needAccept:1,self:{economy:8,trust:5},other:{economy:8,trust:5},rel:10,third:-3},
+  tariff:{t:"رسوم جمركية",coop:0,needAccept:0,self:{economy:3},other:{economy:-7,trust:-6},rel:-14,third:2},
+  project:{t:"مشروع مشترك",coop:1,needAccept:1,self:{economy:6,energy:3,trust:4},other:{economy:6,food:3,trust:4},rel:9,third:1},
+  mediate:{t:"وساطة",coop:1,needAccept:0,self:{trust:8},other:{trust:8},rel:12,third:4},
+  freeze:{t:"تجميد تعاون",coop:0,needAccept:0,self:{economy:-3},other:{economy:-4,trust:-8},rel:-18,third:-2}
+ },
+ crises:[
+  {t:"جفاف يضرب المحاصيل",fx:{food:-12},line:"خبر عاجل: موجة جفاف قللت محصول القمح. الغذاء بقى ورقة تفاوض."},
+  {t:"صدمة أسعار البترول",fx:{energy:-10,economy:-5},line:"خبر عاجل: أسعار الطاقة قفزت فجأة. مين هيصدّر ومين هيستورد؟"},
+  {t:"تعطل الشحن في الممرات البحرية",fx:{economy:-8},line:"خبر عاجل: تعطل الشحن رفع تكلفة التجارة بين الكل."},
+  {t:"وباء إقليمي",fx:{food:-5,economy:-6,trust:-4},line:"خبر عاجل: وباء إقليمي محتاج تنسيق صحي سريع بين الوفود."},
+  {t:"رسوم أمريكية جديدة",fx:{economy:-7},line:"خبر عاجل: رسوم جمركية أمريكية على صادرات دول كتير من المجموعة."},
+  {t:"أزمة عملة",fx:{economy:-9,trust:-3},line:"خبر عاجل: عملات محلية اهتزت. التسوية بالعملات المحلية على المحك."}
+ ],
+ goals:[
+  {t:"كل الدول غذاؤها فوق 45",test:s=>allAbove(s,"food",45)},
+  {t:"كل الدول طاقتها فوق 45",test:s=>allAbove(s,"energy",45)},
+  {t:"متوسط الثقة فوق 60",test:s=>avg(s,"trust")>60},
+  {t:"مفيش دولة اقتصادها تحت 40",test:s=>allAbove(s,"economy",40)}
+ ]
+};
+function allAbove(s,k,v){return Object.values(s.ind).every(x=>x[k]>=v)}
+function avg(s,k){const a=Object.values(s.ind);return a.reduce((t,x)=>t+x[k],0)/a.length}
+
+const MEMBERS=[
+ ["BRA","البرازيل","🇧🇷",20,68],["RUS","روسيا","🇷🇺",62,16],["IND","الهند","🇮🇳",68,38],
+ ["CHN","الصين","🇨🇳",78,30],["ZAF","جنوب أفريقيا","🇿🇦",52,80],["EGY","مصر","🇪🇬",55,36],
+ ["ETH","إثيوبيا","🇪🇹",57,50],["IRN","إيران","🇮🇷",61,32],["ARE","الإمارات","🇦🇪",63,38],
+ ["IDN","إندونيسيا","🇮🇩",82,58],["SAU","السعودية","🇸🇦",59,38]];
+const PARTNERS=[
+ ["BLR","بيلاروسيا","🇧🇾",54,20],["BOL","بوليفيا","🇧🇴",16,72],["CUB","كوبا","🇨🇺",14,42],
+ ["KAZ","كازاخستان","🇰🇿",66,24],["MYS","ماليزيا","🇲🇾",80,54],["NGA","نيجيريا","🇳🇬",47,54],
+ ["THA","تايلاند","🇹🇭",78,46],["UGA","أوغندا","🇺🇬",55,58],["UZB","أوزبكستان","🇺🇿",65,28],
+ ["VNM","فيتنام","🇻🇳",81,44]];
+const EXTERNALS=["أمريكا","الاتحاد الأوروبي","مجلس التعاون الخليجي","الاتحاد الأفريقي","آسيان"];
+const WB={"ARE": {"gdp": [614398363861.427, 2025], "inf": [1.250865245598, 2025], "pop": [11513149, 2025], "trade": [224.496565614468, 2025]}, "BLR": {"gdp": [93397215864.198, 2025], "inf": [6.59877945951182, 2025], "pop": [9082690, 2025], "trade": [112.107625821378, 2025]}, "BOL": {"gdp": [64768947525.3256, 2025], "inf": [19.5171208047329, 2025], "pop": [12581843, 2025], "trade": [46.9778716148403, 2024]}, "BRA": {"gdp": [2279920092492.13, 2025], "inf": [5.01675279604836, 2025], "pop": [212812405, 2025], "trade": [35.2914822615074, 2025]}, "CHN": {"gdp": [19498039388042.6, 2025], "inf": [0.0595646916565402, 2025], "pop": [1406585000, 2025], "trade": [37.9563878652794, 2025]}, "CUB": {"gdp": [107352000000, 2020], "pop": [10937203, 2025], "trade": [124.863238865053, 2024]}, "EGY": {"gdp": [365254631390.544, 2025], "inf": [14.0735136645933, 2025], "pop": [118365995, 2025], "trade": [49.4646066982058, 2025]}, "ETH": {"gdp": [126358758691.674, 2025], "inf": [13.2296432836808, 2025], "pop": [135472051, 2025], "trade": [33.4597826560583, 2025]}, "IDN": {"gdp": [1445642584144.51, 2025], "inf": [1.91333443295079, 2025], "pop": [285721236, 2025], "trade": [43.3912070511204, 2025]}, "IND": {"gdp": [3908963178796.46, 2025], "inf": [2.39884954182294, 2025], "pop": [1463865525, 2025], "trade": [46.6671285681861, 2025]}, "IRN": {"gdp": [443227989277.014, 2025], "inf": [42.1712244965444, 2025], "pop": [92417681, 2025], "trade": [52.6637572618075, 2025]}, "KAZ": {"gdp": [306329810665.31, 2025], "inf": [11.3789456104214, 2025], "pop": [20843754, 2025], "trade": [55.7686458417856, 2025]}, "MYS": {"gdp": [472730756806.516, 2025], "inf": [1.38060872293691, 2025], "pop": [35977838, 2025], "trade": [138.97925035265, 2025]}, "NGA": {"gdp": [290794361542.112, 2025], "inf": [23.0101235833333, 2025], "pop": [237527782, 2025]}, "RUS": {"gdp": [2561310169359.34, 2025], "inf": [8.71986939402666, 2025], "pop": [143513328, 2025], "trade": [33.7100508676169, 2025]}, "SAU": {"gdp": [1273554666666.67, 2025], "inf": [2.03559944812264, 2025], "pop": [36973555, 2025], "trade": [57.993354034796, 2025]}, "THA": {"gdp": [576949980155.284, 2025], "inf": [-0.133634356480206, 2025], "pop": [71619863, 2025], "trade": [138.5529927256, 2025]}, "UGA": {"gdp": [61985829290.0566, 2025], "inf": [3.58082784438066, 2025], "pop": [51384894, 2025], "trade": [50.1990176084385, 2025]}, "UZB": {"gdp": [169071621507.608, 2025], "inf": [8.79630890491107, 2025], "pop": [37053428, 2025], "trade": [50.2522829168411, 2025]}, "VNM": {"gdp": [514697215171.937, 2025], "inf": [3.30999314219739, 2025], "pop": [101598527, 2025], "trade": [190.336808817292, 2025]}, "ZAF": {"gdp": [449658292723.544, 2025], "inf": [3.20550474112603, 2025], "pop": [64747319, 2025], "trade": [57.6005256746224, 2025]}}; /* بيانات حقيقية: World Bank API، أحدث سنة متاحة لكل رقم */
+const GLOSSARY={
+ "بريكس":"تجمع دول صاعدة بتتعاون في الاقتصاد والسياسة. مثال مصري: زي جمعية كبيرة كل عضو فيها بيحط مورد ويستفيد من موارد الباقيين.",
+ "التوافق":"قرار ما يعديش غير لو كل الأعضاء وافقوا، واعتراض واحد يوقفه. مثال: خروجة صحاب لازم الكل يوافق على المكان.",
+ "رسوم جمركية":"ضريبة على البضاعة المستوردة. مثال: لو مصر فرضت رسوم على منتج صيني، سعره يعلى في السوق.",
+ "العملات المحلية":"التجارة بعملة البلدين بدل الدولار. مثال: مصر تشتري من الصين بالجنيه واليوان.",
+ "بنك التنمية الجديد":"بنك دول بريكس لتمويل المشروعات. مثال: قرض لبناء محطة طاقة شمسية في أسوان.",
+ "قرض تنموي":"فلوس لتمويل مشروع يطوّر البلد وترجع على أقساط. مثال: قرض لبناء ميناء أو خط سكة حديد.",
+ "وساطة":"طرف تالت يساعد طرفين مختلفين يتفقوا. مثال: كبير العيلة يصلّح بين اتنين متخاصمين.",
+ "الشفرة":"هدف جماعي: كل هدف يتحقق يكشف رمز، والشفرة تكمل بس لو كل الدول فوق الحد الأدنى."};
+const MISSIONS=["ارفع غذاء أي دولة تانية من غير ما اقتصادك ينزل عن 45","اعمل اتفاقيتين مقبولتين في جولتين مختلفتين","خلي ثقتك فوق 65 في نهاية اللعبة","وسّط مرة واحدة على الأقل بين وفدين","صدّر طاقة أو قمح مرتين","ما تستخدمش تجميد التعاون طول اللعبة"];
+const QUIZ=[
+ {q:"التوافق في بريكس يعني إيه؟",a:["الأغلبية تكسب","اعتراض عضو واحد يوقف القرار","الرئيس يقرر لوحده"],ok:1},
+ {q:"الرسوم الجمركية بتأثر على إيه؟",a:["سعر البضاعة المستوردة","عدد السكان","الطقس"],ok:0},
+ {q:"التجارة بالعملات المحلية هدفها؟",a:["إلغاء التجارة","تقليل الاعتماد على الدولار","رفع الأسعار"],ok:1}];
+const SB_URL="https://cbzpfwivbkjhxuzxnhqc.supabase.co";
+const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNienBmd2l2YmtqaHh1enhuaHFjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxNzczNDQsImV4cCI6MjExMDc1MzM0NH0.-3PD1kPWcBB_qrW31NrVb_on1llii8AWhyV8GWSWi-4";
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const clamp=v=>Math.max(0,Math.min(100,Math.round(v)));
+const myId=Math.random().toString(36).slice(2,10);
+let mode="5",defLevel="negotiator",picked=null,myRole="متحدث",myLevel=null,sound=true;
+let sb,chan,role=null,myCode=null,myNick="",presence={};
+let S=null; /* حالة اللعبة — المدرب صاحبها وبيبثها */
+let selDecision=null,selTarget=null;
+
+function countries(){return mode==="5"?MEMBERS.slice(0,5):MEMBERS.concat(PARTNERS)}
+function isPartner(c){return PARTNERS.some(p=>p[0]===c)}
+function nameOf(c){const x=MEMBERS.concat(PARTNERS).find(p=>p[0]===c);return x?x[2]+" "+x[1]:c}
+function beep(f){if(!sound)return;try{const a=new(window.AudioContext||webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f||660;g.gain.value=.06;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.15)}catch(e){}}
+$("soundBtn").onclick=()=>{sound=!sound;$("soundBtn").textContent="الصوت: "+(sound?"شغال":"مكتوم")};
+
+/* ===== واجهة البداية ===== */
+function pickGroup(id,fn){document.querySelectorAll("#"+id+" button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#"+id+" button").forEach(x=>x.classList.toggle("sel",x===b));fn(b)})}
+pickGroup("modePick",b=>{mode=b.dataset.m;renderPick()});
+pickGroup("lvlPick",b=>defLevel=b.dataset.l);
+pickGroup("rolePick",b=>myRole=b.dataset.r);
+function renderPick(){
+ $("pick").innerHTML=countries().map(c=>`<button data-c="${c[0]}" class="${picked===c[0]?"sel":""}">${c[2]} ${c[1]}${isPartner(c[0])?" (شريك)":""}</button>`).join("");
+ document.querySelectorAll("#pick button").forEach(b=>b.onclick=()=>{picked=b.dataset.c;renderPick()});
+}
+renderPick();
+$("glossary").innerHTML=Object.entries(GLOSSARY).map(([k,v])=>`<details><summary>${k} — يعني إيه؟</summary><p>${v}</p></details>`).join("");
+$("quiz").innerHTML=QUIZ.map((q,i)=>`<p><b>${q.q}</b></p>`+q.a.map((a,j)=>`<label style="display:block"><input type="radio" name="q${i}" value="${j}" style="width:auto"> ${a}</label>`).join("")).join("");
+$("quizBtn").onclick=()=>{
+ let score=0;QUIZ.forEach((q,i)=>{const r=document.querySelector(`input[name=q${i}]:checked`);if(r&&+r.value===q.ok)score++});
+ myLevel=score===3?"decider":score===2?"negotiator":"explorer";
+ $("quizOut").textContent="مستواك المقترح: "+levelName(myLevel);
+};
+function levelName(l){return{explorer:"مستكشف",negotiator:"مفاوض",decider:"صانع قرار"}[l]||l}
+
+/* ===== إنشاء الحالة ===== */
+function newState(code){
+ const cs=countries(),ind={},rel={};
+ cs.forEach(c=>ind[c[0]]={...CONFIG.start});
+ cs.forEach(a=>cs.forEach(b=>{if(a[0]<b[0])rel[a[0]+"|"+b[0]]={coop:50,tension:30}}));
+ const set=(a,b,coop,tension)=>{const k=a<b?a+"|"+b:b+"|"+a;if(rel[k])rel[k]={coop,tension}};
+ /* وضع مرجعي تقديري للتدريب — المدرب يعدله من لوحة العلاقات */
+ set("EGY","ETH",30,80);set("IRN","ARE",25,85);set("IRN","SAU",20,90);
+ set("IND","CHN",45,65);set("CHN","IRN",75,25);set("BRA","CHN",70,25);
+ set("RUS","CHN",75,20);set("EGY","SAU",70,20);set("EGY","ARE",75,15);
+ return{code,mode,defLevel,phase:"lobby",round:0,crisis:null,ind,rel,
+  players:{},deals:[],actions:[],symbols:[],votes:{},statement:null,
+  missions:{},log:["اتعملت الجلسة. الرئاسة: الهند 2026، الصين 2027."],
+  externalNote:"",timerEnd:0,startInd:JSON.parse(JSON.stringify(ind))};
+}
+function relKey(a,b){return a<b?a+"|"+b:b+"|"+a}
+function applyFx(c,fx){if(!S.ind[c])return;Object.entries(fx||{}).forEach(([k,v])=>S.ind[c][k]=clamp(S.ind[c][k]+v))}
+function applyDecision(from,to,key,counter){
+ const d=CONFIG.decisions[key],mult=counter?1.2:1;
+ const scale=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,Math.round(v*mult)]));
+ applyFx(from,scale(d.self));applyFx(to,scale(d.other));
+ const r=S.rel[relKey(from,to)];if(r){r.coop=clamp(r.coop+d.rel);r.tension=clamp(r.tension-d.rel)}
+ /* تأثير على طرف تالت: أقرب حليف للهدف */
+ const third=Object.keys(S.ind).filter(c=>c!==from&&c!==to)
+  .sort((x,y)=>(S.rel[relKey(to,y)]?.coop||0)-(S.rel[relKey(to,x)]?.coop||0))[0];
+ if(third&&d.third){const r3=S.rel[relKey(from,third)];if(r3)r3.coop=clamp(r3.coop+d.third)}
+ S.actions.push({round:S.round,from,to,key});
+ S.log.push(`${nameOf(from)}: ${d.t} ← ${nameOf(to)}${counter?" (عرض مضاد مقبول)":""}`);
+}
+function cpuMove(c){
+ const ind=S.ind[c],others=Object.keys(S.ind).filter(x=>x!==c);
+ const needy=k=>others.sort((a,b)=>S.ind[a][k]-S.ind[b][k])[0];
+ let key,to;
+ if(ind.food<40){key="wheat";to=others.sort((a,b)=>S.ind[b].food-S.ind[a].food)[0]}
+ else if(ind.energy<40){key="energy";to=others.sort((a,b)=>S.ind[b].energy-S.ind[a].energy)[0]}
+ else if(ind.food>65){key="wheat";to=needy("food")}
+ else if(ind.energy>65){key="energy";to=needy("energy")}
+ else{key=Math.random()<.5?"trade":"project";to=others.sort((a,b)=>(S.rel[relKey(c,b)]?.coop||0)-(S.rel[relKey(c,a)]?.coop||0))[0]}
+ return{from:c,to,key};
+}
+function cpuAccept(deal){
+ const r=S.rel[relKey(deal.from,deal.to)];
+ const p=(r?r.coop:50)/100;
+ return Math.random()<p+.25;
+}
+
+/* ===== الاتصال ===== */
+function connect(code,track){
+ myCode=code;
+ sb=window.supabase.createClient(SB_URL,SB_KEY);
+ chan=sb.channel("code11-"+code,{config:{broadcast:{self:true},presence:{key:myId}}});
+ chan.on("presence",{event:"sync"},()=>{presence=chan.presenceState();if(role==="trainer")syncPlayers();render()});
+ chan.on("broadcast",{event:"state"},({payload})=>{if(role!=="trainer"){S=payload;render()}});
+ chan.on("broadcast",{event:"act"},({payload})=>{if(role==="trainer")handleAct(payload)});
+ chan.on("broadcast",{event:"needState"},()=>{if(role==="trainer")broadcast()});
+ chan.subscribe(async st=>{
+  if(st==="SUBSCRIBED"){await chan.track(track);
+   if(role!=="trainer")chan.send({type:"broadcast",event:"needState",payload:{}});
+   if(role==="trainer")broadcast();render()}
+ });
+ $("home").classList.add("hidden");$("live").classList.remove("hidden");
+ $("showCode").textContent=code;$("ticker").classList.remove("hidden");
+}
+function broadcast(){if(chan&&S)chan.send({type:"broadcast",event:"state",payload:S});render()}
+function act(a){if(role==="trainer")handleAct(a);else chan.send({type:"broadcast",event:"act",payload:a})}
+function syncPlayers(){
+ const seen={};
+ Object.values(presence).flat().forEach(p=>{if(p.role==="player")seen[p.delegation]={nick:p.nick,role:p.drole,level:p.level}});
+ S.players=seen;
+ Object.keys(seen).forEach(c=>{if(!S.missions[c])S.missions[c]=MISSIONS[Math.floor(Math.random()*MISSIONS.length)]});
+ broadcast();
+}
+$("createBtn").onclick=()=>{
+ role="trainer";const code=String(Math.floor(1000+Math.random()*9000));
+ S=newState(code);$("app").classList.add("wide");
+ $("roleLine").textContent="شاشة المدرب والعرض الكبير — قول الكود للوفود";
+ connect(code,{role:"trainer"});
+};
+$("soloBtn").onclick=()=>{
+ role="trainer";mode="5";const code=String(Math.floor(1000+Math.random()*9000));
+ S=newState(code);S.players={EGY:{nick:"أنت",role:"متحدث",level:myLevel||defLevel}};
+ S.missions.EGY=MISSIONS[0];picked="EGY";myNick="أنت";
+ $("app").classList.add("wide");$("roleLine").textContent="تجربة لوحدك: أنت وفد مصر والكمبيوتر بيلعب الباقي";
+ connect(code,{role:"trainer"});
+};
+$("joinBtn").onclick=()=>{
+ const code=$("joinCode").value.trim(),nick=$("nick").value.trim();
+ if(!/^\d{4}$/.test(code))return $("err").textContent="اكتب كود الجلسة: 4 أرقام.";
+ if(!nick)return $("err").textContent="اكتب اسم مستعار.";
+ if(!picked)return $("err").textContent="اختار وفدك.";
+ role="player";myNick=nick;
+ $("roleLine").textContent="وفد "+nameOf(picked)+" — "+nick+" ("+myRole+")";
+ connect(code,{role:"player",delegation:picked,nick,drole:myRole,level:myLevel});
+};
+
+/* ===== أفعال اللاعبين عند المدرب ===== */
+function handleAct(a){
+ if(!S)return;
+ if(a.type==="deal"){
+  const d=CONFIG.decisions[a.key];
+  if(d.needAccept&&!S.players[a.to]){ /* كمبيوتر يرد */
+   if(cpuAccept(a)){applyDecision(a.from,a.to,a.key,false);S.log.push(nameOf(a.to)+" (كمبيوتر) قبل العرض.")}
+   else S.log.push(nameOf(a.to)+" (كمبيوتر) رفض العرض.");
+  }else if(d.needAccept){
+   S.deals.push({id:Date.now()+Math.random(),from:a.from,to:a.to,key:a.key,status:"pending",counter:false});
+   S.log.push(`${nameOf(a.from)} عرض «${d.t}» على ${nameOf(a.to)} — مستني الرد.`);
+  }else applyDecision(a.from,a.to,a.key,false);
+ }
+ if(a.type==="dealReply"){
+  const deal=S.deals.find(x=>x.id===a.id&&x.status==="pending");
+  if(deal){
+   if(a.reply==="accept"){deal.status="accepted";applyDecision(deal.from,deal.to,deal.key,deal.counter)}
+   else if(a.reply==="reject"){deal.status="rejected";S.log.push(nameOf(deal.to)+" رفض عرض "+nameOf(deal.from)+".")}
+   else if(a.reply==="counter"){deal.counter=true;deal.from=deal.to;deal.to=a.from;
+    S.log.push(nameOf(a.from)+" بعت عرض مضاد بشروط أحسن شوية.");}
   }
-};
-const DELEGATIONS = { egypt: { name: "مصر", flag: "🇪🇬" }, china: { name: "الصين", flag: "🇨🇳" } };
-const SB_URL = "https://cbzpfwivbkjhxuzxnhqc.supabase.co";
-const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNienBmd2l2YmtqaHh1enhuaHFjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxNzczNDQsImV4cCI6MjExMDc1MzM0NH0.-3PD1kPWcBB_qrW31NrVb_on1llii8AWhyV8GWSWi-4";
-const $ = id => document.getElementById(id);
-const myId = Math.random().toString(36).slice(2, 10);
-let sb, chan, role = null, myDelegation = null, myNick = "", picked = null, selected = null;
-let presence = {}, choices = {}; // choices: delegation -> decision key
-
-document.querySelectorAll("#pick button").forEach(b => b.onclick = () => {
-  picked = b.dataset.d;
-  document.querySelectorAll("#pick button").forEach(x => x.classList.toggle("sel", x === b));
-});
-
-function connect(code, track) {
-  sb = window.supabase.createClient(SB_URL, SB_KEY);
-  chan = sb.channel("code11-" + code, { config: { broadcast: { self: true }, presence: { key: myId } } });
-  chan.on("presence", { event: "sync" }, () => { presence = chan.presenceState(); render(); });
-  chan.on("broadcast", { event: "decision" }, ({ payload }) => { choices[payload.delegation] = payload.choice; render(); });
-  chan.on("broadcast", { event: "reset" }, () => { choices = {}; selected = null; render(); });
-  chan.subscribe(async status => {
-    if (status === "SUBSCRIBED") { await chan.track(track); render(); }
-  });
-  $("home").classList.add("hidden");
-  $("live").classList.remove("hidden");
-  $("showCode").textContent = code;
+ }
+ if(a.type==="initiative"){S.log.push(`مبادرة من ${nameOf(a.from)}: ${a.text}`);applyFx(a.from,{trust:3})}
+ if(a.type==="vote"){S.votes[a.from]=a.vote;S.log.push(nameOf(a.from)+(a.vote?" وافق على البيان.":" اعترض على البيان!"))}
+ broadcast();
 }
 
-$("createBtn").onclick = () => {
-  role = "trainer";
-  const code = String(Math.floor(1000 + Math.random() * 9000));
-  $("app").classList.add("wide");
-  $("roleLine").textContent = "شاشة العرض — قول الكود للوفدين";
-  $("playCard").classList.add("hidden");
-  $("resetBtn").classList.remove("hidden");
-  connect(code, { role: "trainer" });
-};
-
-$("joinBtn").onclick = () => {
-  const code = $("joinCode").value.trim(), nick = $("nick").value.trim();
-  if (!/^\d{4}$/.test(code)) return $("err").textContent = "اكتب كود الجلسة: 4 أرقام.";
-  if (!nick) return $("err").textContent = "اكتب اسم مستعار.";
-  if (!picked) return $("err").textContent = "اختار وفدك: مصر ولا الصين؟";
-  role = "player"; myDelegation = picked; myNick = nick;
-  $("roleLine").textContent = "وفد " + DELEGATIONS[picked].name + " — " + nick;
-  connect(code, { role: "player", delegation: picked, nick });
-};
-
-/* كروت القرار */
-Object.entries(CONFIG.decisions).forEach(([key, d]) => {
-  const b = document.createElement("button");
-  b.className = "decision"; b.dataset.k = key;
-  b.innerHTML = d.title + "<small>" + d.hint + "</small>";
-  b.onclick = () => {
-    if (choices[myDelegation]) return;
-    selected = key;
-    document.querySelectorAll(".decision").forEach(x => x.classList.toggle("sel", x === b));
-    $("confirmBtn").classList.remove("hidden");
-  };
-  $("decisions").appendChild(b);
-});
-
-$("confirmBtn").onclick = () => {
-  if (!selected || choices[myDelegation]) return;
-  chan.send({ type: "broadcast", event: "decision", payload: { delegation: myDelegation, choice: selected } });
-};
-$("resetBtn").onclick = () => chan.send({ type: "broadcast", event: "reset", payload: {} });
-
-function seatOf(d) {
-  for (const list of Object.values(presence))
-    for (const p of list) if (p.role === "player" && p.delegation === d) return p;
-  return null;
+/* ===== تحكم المدرب ===== */
+function trainerStart(){
+ if(S.phase==="lobby"){S.phase="tutorial";S.log.push("بدأ التدريب التفاعلي: كل وفد يقرأ مهمته السرية ويجرب زر يعني إيه؟")}
+ else if(S.phase==="tutorial"||S.phase==="results")nextRound();
+ else if(S.phase==="news"){S.phase="negotiate";S.timerEnd=Date.now()+5*60000;S.log.push("بدأ التفاوض: ابعتوا عروض واتفاقيات.")}
+ else if(S.phase==="negotiate"){S.phase="decisions";S.timerEnd=Date.now()+3*60000;cpuTurn();S.log.push("وقت القرارات: كل وفد قرار واحد مؤكد.")}
+ else if(S.phase==="decisions"){finishRound()}
+ else if(S.phase==="summit"){finishGame()}
+ broadcast();
+}
+function nextRound(){
+ S.round++;
+ if(S.round>CONFIG.rounds){S.phase="summit";S.statement="بيان مشترك: نلتزم بالتجارة بالعملات المحلية، وأمن الغذاء والطاقة، وحل الخلافات بالحوار.";
+  S.log.push("القمة الختامية: التصويت على البيان المشترك. اعتراض أي عضو يوقفه.");return}
+ const c=CONFIG.crises[(S.round-1)%CONFIG.crises.length];
+ S.crisis=c;S.phase="news";S.deals=[];S.timerEnd=0;
+ Object.keys(S.ind).forEach(k=>applyFx(k,c.fx));
+ S.log.push("الجولة "+S.round+": "+c.line);
+ beep(440);
+}
+function cpuTurn(){
+ Object.keys(S.ind).filter(c=>!S.players[c]).forEach(c=>{
+  const m=cpuMove(c),d=CONFIG.decisions[m.key];
+  if(d.needAccept&&S.players[m.to])S.deals.push({id:Date.now()+Math.random(),from:m.from,to:m.to,key:m.key,status:"pending",counter:false});
+  else if(d.needAccept&&cpuAccept(m))applyDecision(m.from,m.to,m.key,false);
+  else if(!d.needAccept)applyDecision(m.from,m.to,m.key,false);
+ });
+}
+function finishRound(){
+ S.phase="results";S.timerEnd=0;
+ const g=CONFIG.goals[S.round-1];
+ if(g&&g.test(S)&&!S.symbols.includes(S.round)){S.symbols.push(S.round);
+  S.log.push("هدف جماعي اتحقق: "+g.t+" — اتكشف رمز الشفرة 11-"+S.round);beep(880)}
+ else S.log.push("الهدف الجماعي ما اتحققش الجولة دي: "+(g?g.t:""));
+}
+function finishGame(){
+ S.phase="final";
+ const members=Object.keys(S.ind).filter(c=>!isPartner(c));
+ const veto=members.some(c=>S.votes[c]===false);
+ const allAboveMin=Object.values(S.ind).every(x=>Math.min(x.economy,x.food,x.energy,x.trust)>=CONFIG.codeMin);
+ S.won=!veto&&S.symbols.length>=3&&allAboveMin;
+ S.veto=veto;
+ S.log.push(S.won?"الشفرة اتفكت! فوز جماعي.":"الشفرة ما اكتملتش المرة دي.");
+ beep(S.won?990:330);
+}
+function externalAct(actor){
+ const cs=Object.keys(S.ind),target=cs[Math.floor(Math.random()*cs.length)];
+ if(actor==="أمريكا"){applyFx(target,{economy:-5});S.log.push("أمريكا فرضت رسوم على "+nameOf(target)+" — الاقتصاد نزل.")}
+ else{applyFx(target,{economy:4,trust:3});S.log.push(actor+" عرض تعاون على "+nameOf(target)+".")}
+ broadcast();
 }
 
-function render() {
-  $("seats").innerHTML = Object.entries(DELEGATIONS).map(([d, info]) => {
-    const p = seatOf(d), done = choices[d];
-    return `<div class="seat ${p ? "in" : ""}"><div class="flag">${info.flag}</div>
-      <div class="name">وفد ${info.name}</div>
-      <div class="who">${p ? p.nick : "لسه ما دخلش"}</div>
-      <div class="st ${done ? "" : "wait"}">${done ? "اختار قراره ✓" : (p ? "بيفكر…" : "في الانتظار")}</div></div>`;
-  }).join("");
-
-  if (role === "player") {
-    const mine = choices[myDelegation], other = myDelegation === "egypt" ? "china" : "egypt";
-    $("confirmBtn").classList.toggle("hidden", !selected || !!mine);
-    $("waitLine").textContent = mine
-      ? (choices[other] ? "" : "قرارك وصل. مستنيين وفد " + DELEGATIONS[other].name + "…")
-      : "اختار قرار، شوف تأثيره المتوقع، وبعدين أكّد.";
-  }
-
-  const both = choices.egypt && choices.china;
-  $("resultCard").classList.toggle("hidden", !both);
-  if (!both) return;
-  const a = CONFIG.decisions[choices.egypt], b = CONFIG.decisions[choices.china];
-  const consensus = a.coop && b.coop;
-  const trust = Math.max(0, Math.min(100, CONFIG.start.trust + (consensus ? a.trust + b.trust : Math.min(a.trust, b.trust))));
-  const econ  = Math.max(0, Math.min(100, CONFIG.start.economy + (consensus ? a.economy + b.economy : Math.min(a.economy, b.economy))));
-  $("resultText").innerHTML = consensus
-    ? `توافق! مصر اختارت «${a.title}» والصين اختارت «${b.title}».<br>اتكشف أول رمز من الشفرة<div class="symbol">11-1</div>`
-    : `مفيش توافق المرة دي. مصر اختارت «${a.title}» والصين اختارت «${b.title}».<br>الشفرة لسه مقفولة — جرّبوا جولة جديدة.`;
-  $("trustVal").textContent = trust + "/100"; $("trustBar").style.width = trust + "%";
-  $("econVal").textContent = econ + "/100";  $("econBar").style.width = econ + "%";
+/* ===== العرض ===== */
+const PHASES={lobby:"الانتظار: الوفود بتدخل بالكود",tutorial:"تدريب تفاعلي",news:"خبر عاجل",
+ negotiate:"تفاوض واتفاقيات",decisions:"قرارات",results:"نتيجة الجولة",summit:"القمة الختامية: تصويت على البيان",final:"النتيجة والتقرير"};
+function fmtWB(c){
+ const d=WB[c];if(!d)return "بيانات البنك الدولي: غير متاح";
+ const f=(x,fn)=>x?fn(x[0])+" ("+x[1]+")":"غير متاح";
+ return `الناتج: ${f(d.gdp,v=>(v/1e12).toFixed(2)+" تريليون $")} · السكان: ${f(d.pop,v=>(v/1e6).toFixed(1)+" مليون")} · التضخم: ${f(d.inf,v=>v.toFixed(1)+"%")} · التجارة/الناتج: ${f(d.trade,v=>v.toFixed(0)+"%")}`;
 }
+function meter(label,v){return `<div class="row"><span>${label}</span><div class="meter"><i style="width:${v}%"></i></div><span>${v}</span></div>`}
+function render(){
+ if(!S){$("phaseLine").textContent="مستنيين المدرب يبدأ الجلسة…";return}
+ $("phaseLine").textContent=(S.round?"الجولة "+S.round+" من "+CONFIG.rounds+" — ":"")+PHASES[S.phase];
+ $("ticker").textContent="📰 "+(S.log[S.log.length-1]||"");
+ $("symbols").innerHTML=[1,2,3,4].map(i=>`<span class="symbol ${S.symbols.includes(i)?"got":""}">${S.symbols.includes(i)?"11-"+i:"؟"}</span>`).join("");
+ /* خريطة */
+ const cs=countries().filter(c=>S.ind[c[0]]);
+ const lines=[];
+ Object.entries(S.rel).forEach(([k,r])=>{if(r.coop>=65){const[a,b]=k.split("|");
+  const A=cs.find(c=>c[0]===a),B=cs.find(c=>c[0]===b);
+  if(A&&B)lines.push(`<line x1="${A[3]*6}" y1="${A[4]*3.4}" x2="${B[3]*6}" y2="${B[4]*3.4}" stroke="#e8b93e" stroke-width="2" opacity=".7"/>`)}});
+ $("map").innerHTML=`<svg class="map" viewBox="0 0 600 340">${lines.join("")}`+
+  cs.map(c=>`<circle cx="${c[3]*6}" cy="${c[4]*3.4}" r="13" fill="#241d0d" stroke="#e8b93e"/><text x="${c[3]*6}" y="${c[4]*3.4+5}" text-anchor="middle" font-size="15">${c[2]}</text><text x="${c[3]*6}" y="${c[4]*3.4+28}" text-anchor="middle" font-size="11" fill="#f5efe0">${c[1]}</text>`).join("")+"</svg>";
+ /* مقاعد */
+ $("seats").innerHTML=cs.map(c=>{
+  const p=S.players[c[0]],ind=S.ind[c[0]];
+  return `<div class="seat ${p?"in":""}"><div class="flag">${c[2]}</div><div class="name">${c[1]}${isPartner(c[0])?" · شريك":""}</div>
+   <div class="who">${p?esc(p.nick)+" ("+esc(p.role)+")":"كمبيوتر"}</div>
+   <div class="st">اقتصاد ${ind.economy} · غذاء ${ind.food} · طاقة ${ind.energy} · ثقة ${ind.trust}</div></div>`}).join("");
+ renderMine();renderPlay();renderTrainer();renderReport();
+}
+function myCountry(){return role==="player"?picked:(S&&S.players.EGY?"EGY":null)}
+function myLvl(){const c=myCountry();return (c&&S.players[c]&&S.players[c].level)||myLevel||S.defLevel}
+function renderMine(){
+ const c=myCountry(),box=$("myCard");
+ if(!c||!S.ind[c]){box.classList.add("hidden");return}
+ box.classList.remove("hidden");
+ const ind=S.ind[c],lvl=myLvl();
+ const keys=lvl==="explorer"?["economy","food","trust"]:["economy","food","energy","trust"];
+ const names={economy:"💰 الاقتصاد",food:"🌾 الغذاء",energy:"⚡ الطاقة",trust:"🤝 الثقة الدبلوماسية"};
+ box.innerHTML=`<h3>وفدك: ${nameOf(c)} — مستوى ${levelName(lvl)}</h3>`+
+  keys.map(k=>meter(names[k],ind[k])).join("")+
+  (S.missions[c]?`<p>🎯 مهمتك السرية: ${S.missions[c]}</p>`:"")+
+  (lvl==="decider"?`<p style="color:#b9b2a0">${fmtWB(c)}<br>المصدر: World Bank API — أحدث سنة متاحة، والناقص غير متاح.</p>`:"");
+}
+function decisionKeys(){
+ const lvl=myLvl();
+ return lvl==="explorer"?["trade","wheat","freeze"]:Object.keys(CONFIG.decisions);
+}
+function fxText(o){return Object.entries(o).map(([k,v])=>({economy:"اقتصاد",food:"غذاء",energy:"طاقة",trust:"ثقة"}[k]+" "+(v>0?"+":"")+v)).join("، ")}
+function renderPlay(){
+ const box=$("playCard"),c=myCountry();
+ if(!c||!["negotiate","decisions","summit"].includes(S.phase)){box.classList.add("hidden");return}
+ box.classList.remove("hidden");
+ let h="";
+ if(S.crisis&&(S.phase==="negotiate"||S.phase==="decisions"))h+=`<p class="news">${S.crisis.line}</p>`;
+ const incoming=S.deals.filter(d=>d.to===c&&d.status==="pending");
+ incoming.forEach(d=>{
+  h+=`<div class="card"><b>عرض من ${nameOf(d.from)}: ${CONFIG.decisions[d.key].t}${d.counter?" (مضاد)":""}</b>
+   <p style="color:#b9b2a0">تأثيره عليك: ${fxText(CONFIG.decisions[d.key].other)}</p>
+   <button class="gold small" onclick="replyDeal(${d.id},'accept')">اقبل</button>
+   <button class="ghost small" onclick="replyDeal(${d.id},'counter')">عرض مضاد</button>
+   <button class="ghost small" onclick="replyDeal(${d.id},'reject')">ارفض</button></div>`});
+ if(S.phase==="summit"){
+  h+=`<p><b>${esc(S.statement)}</b></p><p>اعتراض أي عضو يوقف البيان. الشركاء بلا حق تعطيل.</p>`;
+  if(isPartner(c))h+=`<p class="ok">أنت شريك: صوتك استشاري.</p>`;
+  h+=`<button class="gold" onclick="vote(true)">أوافق على البيان</button>
+      <button class="ghost" style="width:100%;margin-top:8px" onclick="vote(false)">أعترض</button>
+      <p>${S.votes[c]===undefined?"لسه ما صوتش":S.votes[c]?"صوتك: موافقة ✓":"صوتك: اعتراض"}</p>`;
+  box.innerHTML=h;return;
+ }
+ const targets=Object.keys(S.ind).filter(x=>x!==c);
+ h+=`<label>القرار لمين؟</label><div class="pick">`+targets.map(t=>
+  `<button class="${selTarget===t?"sel":""}" onclick="selT('${t}')">${nameOf(t)}</button>`).join("")+"</div>";
+ h+=decisionKeys().map(k=>{const d=CONFIG.decisions[k];
+  return `<button class="decision ${selDecision===k?"sel":""}" onclick="selD('${k}')">${d.t}
+   <small>عليك: ${fxText(d.self)} · عليه: ${fxText(d.other)} · علاقة ${d.rel>0?"+":""}${d.rel}${d.needAccept?" · محتاج قبوله":""}</small></button>`}).join("");
+ h+=`<button class="gold" onclick="sendDecision()" ${selDecision&&selTarget?"":"disabled style=opacity:.5"}>أكّد القرار</button>`;
+ if(myLvl()==="decider")h+=`<label>صياغة مبادرة وإقناع</label>
+  <textarea id="initText" rows="2" placeholder="اكتب مبادرتك في سطرين"></textarea>
+  <button class="ghost" style="width:100%" onclick="sendInitiative()">ابعت المبادرة</button>`;
+ box.innerHTML=h;
+}
+window.selT=t=>{selTarget=t;render()};
+window.selD=k=>{selDecision=k;render()};
+window.sendDecision=()=>{if(!selDecision||!selTarget)return;
+ act({type:"deal",from:myCountry(),to:selTarget,key:selDecision});
+ selDecision=null;beep(720)};
+window.replyDeal=(id,reply)=>act({type:"dealReply",id,reply,from:myCountry()});
+window.vote=v=>act({type:"vote",from:myCountry(),vote:v});
+window.sendInitiative=()=>{const t=$("initText").value.trim();if(t)act({type:"initiative",from:myCountry(),text:t.slice(0,200)})};
+
+function renderTrainer(){
+ const box=$("trainerCard");
+ if(role!=="trainer"){box.classList.add("hidden");return}
+ box.classList.remove("hidden");
+ const next={lobby:"ابدأ التدريب التفاعلي",tutorial:"ابدأ الجولة 1",news:"افتح التفاوض",
+  negotiate:"اقفل التفاوض وافتح القرارات",decisions:"احسب نتيجة الجولة",results:"الجولة اللي بعدها",
+  summit:"اقفل التصويت واعلن النتيجة",final:"خلصت"}[S.phase];
+ let h=`<h3>لوحة المدرب</h3><button class="gold" onclick="trainerStart()" ${S.phase==="final"?"disabled style=opacity:.5":""}>${next}</button>`;
+ h+=`<label>خارجيون يديرهم المدرب</label><div class="pick">`+
+  EXTERNALS.map(e=>`<button onclick="externalAct('${e}')">${e}</button>`).join("")+"</div>";
+ h+=`<details><summary>لوحة تحكم العلاقات (تعاون / توتر — تقديرية للتدريب)</summary>`+
+  Object.entries(S.rel).map(([k,r])=>{const[a,b]=k.split("|");
+   return `<div class="rel"><span>${nameOf(a)} × ${nameOf(b)}</span>
+    <input type="number" min="0" max="100" value="${r.coop}" onchange="setRel('${k}','coop',this.value)">
+    <input type="number" min="0" max="100" value="${r.tension}" onchange="setRel('${k}','tension',this.value)"></div>`}).join("")+"</details>";
+ h+=`<details open><summary>سجل الجلسة</summary>`+S.log.slice(-14).map(l=>`<p>${esc(l)}</p>`).join("")+"</details>";
+ box.innerHTML=h;
+}
+window.trainerStart=trainerStart;window.externalAct=externalAct;
+window.setRel=(k,f,v)=>{S.rel[k][f]=clamp(+v);broadcast()};
+
+function renderReport(){
+ const box=$("reportCard");
+ if(S.phase!=="final"){box.classList.add("hidden");return}
+ box.classList.remove("hidden");
+ const rows=Object.keys(S.ind).map(c=>{
+  const ind=S.ind[c],st=S.startInd[c];
+  const score=ind.economy+ind.food+ind.energy+ind.trust;
+  const prog=score-(st.economy+st.food+st.energy+st.trust);
+  return{c,score,prog,ind}}).sort((a,b)=>b.score-a.score);
+ const badges=[];
+ if(S.won)badges.push("🏆 فك الشفرة");
+ if(rows[0])badges.push("🥇 "+nameOf(rows[0].c));
+ const mediator=S.actions.find(a=>a.key==="mediate");
+ if(mediator)badges.push("🕊️ صانع سلام: "+nameOf(mediator.from));
+ box.innerHTML=`<h3>${S.won?"🎉 الشفرة اتفكت — فوز جماعي!":"الشفرة ما اكتملتش"}</h3>
+  <p>${S.veto?"البيان وقف باعتراض عضو.":"البيان عدى بالتوافق."} رموز الشفرة: ${S.symbols.length} من 4.</p>
+  <p>${badges.map(b=>`<span class="badge">${b}</span>`).join("")}</p>
+  <table><tr><th>الدولة</th><th>المجموع</th><th>التقدم</th><th>اقتصاد/غذاء/طاقة/ثقة</th></tr>
+  ${rows.map(r=>`<tr><td>${nameOf(r.c)}</td><td>${r.score}</td><td>${r.prog>0?"+":""}${r.prog}</td>
+   <td>${r.ind.economy}/${r.ind.food}/${r.ind.energy}/${r.ind.trust}</td></tr>`).join("")}</table>
+  <h4>للنقاش</h4><p>مين كسب من التعاون ومين خسر من التجميد؟ إمتى كان الاعتراض مفيد وإمتى عطّل الكل؟ ودور مصر كان إيه في التوافق؟</p>
+  <details><summary>بيانات حقيقية من البنك الدولي</summary>
+  ${rows.map(r=>`<p><b>${nameOf(r.c)}</b><br>${fmtWB(r.c)}</p>`).join("")}</details>`;
+}
+setInterval(()=>{
+ if(!S||!S.timerEnd)return;
+ const left=Math.max(0,S.timerEnd-Date.now());
+ $("timer").classList.remove("hidden");
+ $("timer").textContent=Math.floor(left/60000)+":"+String(Math.floor(left/1000)%60).padStart(2,"0");
+ if(left===0)$("timer").classList.add("hidden");
+},500);
 render();
+
 </script>
-</body>
-</html>
+</body></html>
