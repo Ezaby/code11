@@ -1,6 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CODE 10 — شفرة البريكس | محاكاة كاملة</title>
+<title>Ten Ten — شفرة البريكس | محاكاة كاملة</title>
 <meta name="description" content="لعبة محاكاة بريكس للشباب: وفود وتفاوض وثقافة ومنتج محلي وخرائط حية">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -149,7 +149,7 @@ h3.sec{font-size:21px;font-weight:900;margin:20px 0 8px}
 .timingbar .needle{position:absolute;top:0;bottom:0;width:6px;background:#fff;border-radius:4px;box-shadow:0 0 12px #fff}
 @media(max-width:420px){.factgrid{grid-template-columns:1fr}.avline img{width:64px;height:80px}}
 </style></head><body>
-<header><div class="logo">10</div><div class="ht">CODE <b>10</b> · شفرة البريكس</div><div class="sp"></div>
+<header><div class="logo">TT</div><div class="ht">Ten <b>Ten</b> · شفرة البريكس</div><div class="sp"></div>
 <div class="chip"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg><b id="xp">0</b></div>
 <div class="chip" id="lvl">مستكشف</div></header>
 <main id="app"></main>
@@ -292,7 +292,7 @@ function go(id){cur=id;selChoice=-1;render();scrollTo(0,0)}
 function nav(){$("#nav").innerHTML=NAV.map(n=>`<button class="${cur===n[0]?'on':''}" onclick="go('${n[0]}')"><svg viewBox="0 0 24 24">${ICONS[n[0]]}</svg>${n[1]}</button>`).join("")}
 function gate(id,img,t,sub,pos){return `<button class="gate ${S.done[id]?'done':''}" onclick="go('${id}')"><span class="tick">✓</span><img src="${img}" style="object-position:${pos||'center'}"><span class="ov">${t}<small>${sub}</small></span></button>`}
 function scHome(){return `<div class="scene"><div class="hero"><img src="${IMG.hero}"><div class="ov">
-<h1>CODE <b>11</b></h1><p>شفرة البريكس — العبها، افهم العالم</p></div></div>
+<h1>Ten <b>Ten</b></h1><p>شفرة البريكس — العبها، افهم العالم</p></div></div>
 <div class="modes">${MODES.map(m=>`<button class="mode ${S.mode===m[0]?'on':''}" onclick="S.mode='${m[0]}';save();render()">${m[1]}</button>`).join("")}</div>
 <div class="gates">
 ${gate("del",IMG.hero,"الوفود","21 دولة على الخريطة","center 30%")}
@@ -476,7 +476,7 @@ function scQuiz(){if(quizI>=QUIZ.length){S.quiz[quizPhase]=quizScore;save();gain
 function answerQuiz(i){if(i===QUIZ[quizI].a)quizScore++;quizI++;render()}
 const SCENES={home:scHome,del:scDel,file:scFile,neg:scNeg,cul:scCul,prod:scProd,map:scMap,arena:scArena,vault:scVault,sources:scSources,trainer:scTrainer,quiz:scQuiz};
 function render(){$("#app").innerHTML=SCENES[cur]();nav();sync()}
-// CODE 10 v7 — سكريبت كل دولة على مقاسها: تحدٍّ حدث فعلًا + تحدٍّ متوقع + فرصة + قمة
+// Ten Ten v8 — سكريبت كل دولة على مقاسها: تحدٍّ حدث فعلًا + تحدٍّ متوقع + فرصة + قمة
 // الأرقام والمصادر من بحث 24 ديسمبر 2026 (IMF / World Bank / IEA / FAO / USGS / UN)
 const AV={
 BRA:{n:"لونا",tr:"مفاوضة الغذاء والمناخ",gr:"أهلًا بيك في وفد البرازيل. عندنا صويا وكهربا نضيفة… ودين بيكبر.",win:"قرار يحمي الغابة والخزينة معًا؟ ده شغلنا.",lose:"الدين ما بيستناش حد يا صديقي."},
@@ -664,7 +664,7 @@ THA:{goal:"تحوط مزدوج: بريكس وOECD معًا",ally:"الصين ت�
 UGA:{goal:"درع ضد ضغوط غربية وتمويل بديل",ally:"روسيا سياسيًا، الصين اقتصاديًا",ten:"أمريكا وأوروبا بعد قانون ٢٠٢٣ وAGOA",st:"ضد تجميد أصول بلا قرار أممي",src:"Plus News / SAIIA"},
 UZB:{goal:"قوة وسطى واتصال بلا التزام كامل",ally:"الصين تجاريًا، روسيا أمنًا وعمالة",ten:"أفغانستان وعقوبات ثانوية وندرة ماء",st:"حياد، لا حملة ضد الدولار",src:"Hudson Institute"},
 VNM:{goal:"دبلوماسية خيزران: مرونة بلا كسر",ally:"الصين تجاريًا، روسيا دفاعًا، الهند بحريًا",ten:"الصين في بحر الصين الجنوبي",st:"لا إزالة دولار، أولوية سوق أمريكا",src:"ORF / Egmont"}};
-// ===== CODE 10 v7 overrides: أفاتار لكل دولة + سكريبت على مقاسها + محاكاة كاملة + محاكاة إنتاج =====
+// ===== Ten Ten v8 overrides: أفاتار لكل دولة + سكريبت على مقاسها + محاكاة كاملة + محاكاة إنتاج =====
 S.league=S.league||{teams:[],crisis:"",phase:0};
 S.custom=S.custom||[];
 S.prodSim=S.prodSim||null;
@@ -673,7 +673,7 @@ function avatarLine(id,txt,cls=""){const a=AV[id];return `<div class="avline ${c
 // --- الواجهة: مسار المكان + تحية الأفاتار ---
 function scHome(){const p=PATHS[S.mode];
  return `<div class="scene"><div class="hero"><img src="${IMG.hero}"><div class="ov">
-<h1>CODE <b>10</b></h1><p>شفرة البريكس — محاكاة كاملة بين المدرسة ومركز الشباب والجامعة</p></div></div>
+<h1>Ten <b>Ten</b></h1><p>شفرة البريكس — محاكاة كاملة بين المدرسة ومركز الشباب والجامعة</p></div></div>
 ${S.del?avatarLine(S.del,AV[S.del].gr):`<div class="avline"><img src="${IMG.guide}"><div><b>نور</b><small>مرشدة القافلة</small><p>اختار مكانك ووفدك، وكل دولة لها شخصية وسكريبت على مقاسها.</p></div></div>`}
 <div class="modes">${MODES.map(m=>`<button class="mode ${S.mode===m[0]?'on':''}" onclick="S.mode='${m[0]}';save();render()">${m[1]}</button>`).join("")}</div>
 <div class="pathcard"><b>${p.n}: ${p.mins} دقيقة · ${p.dels} وفود · فريق ${p.team}</b><span>${p.goal}</span><small>المخرج: ${p.out}</small></div>
@@ -775,7 +775,7 @@ function phaseTimer(btn){const ph=PATHS[S.mode].phases[S.league.phase];let s=ph[
  timerInt=setInterval(()=>{s--;btn.textContent=ph[0]+" — "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
  if(s<=0){clearInterval(timerInt);btn.textContent="خلصت المرحلة";flash(IMG.hero,"خلصت: "+ph[0],"المرحلة اللي بعدها")}},1000)}
 function shareLeague(){const p=PATHS[S.mode];
- const txt="CODE 10 — محاكاة "+p.n+"\n"+S.league.teams.map((t,i)=>(i+1)+". "+t.n+" — "+t.s+"/100").join("\n");
+ const txt="Ten Ten — محاكاة "+p.n+"\n"+S.league.teams.map((t,i)=>(i+1)+". "+t.n+" — "+t.s+"/100").join("\n");
  if(navigator.clipboard)navigator.clipboard.writeText(txt);toast("اتنسخت النتيجة، الصقها في واتساب")}
 // --- محاكاة المنتج الحقيقية ---
 const CATKEY=[["أعشاب|نباتات عطرية|كركديه","herb"],["موالح|مانجو|فراولة|خوخ|تين|عنب|رمان|موز|خضروات|بطاطس|بصل","fresh"],["تمر","dates"],["زيتون|زيت","oil"],["أرز|قمح|قصب|سكر","grain"],["أسماك|بحرية","fish"],["دواجن|ألبان|عسل","animal"],["منسوجات|كتان|ملابس|يدوية","textile"],["أثاث|حرف|فخار|تراثية|بدوية|واحات","craft"],["أسمدة|فوسفات|بتروكيماويات|أسمنت|ألومنيوم|جرانيت|بلاستيك|أدوية","industry"],["برمجيات|رقمية|لوجستية|موانئ|سياحة","service"],["غذائية","food"]];
