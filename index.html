@@ -8,7 +8,11 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Cairo,system-ui,sans-serif}
 button{font:inherit;cursor:pointer;color:inherit;background:none;border:0}
-img{display:block}
+img{display:block;-webkit-user-drag:none;user-drag:none;pointer-events:none}
+html,body,*{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+input,textarea,[contenteditable]{-webkit-touch-callout:default;-webkit-user-select:text;user-select:text}
+canvas,.tt17wrap,#tt17play,.ttwrap,.tt16trace{touch-action:none}
+.tt17bg,.tt17shade,.tt17head,.tt17q,.tt17bar,.tt17hint{pointer-events:none!important}
 header{position:fixed;top:0;right:0;left:0;z-index:50;height:58px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#0a0e17f5;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
 .logo{width:38px;height:38px;flex:none;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;font-weight:900;color:var(--gold);background:#000}
 .ht{font-weight:900;font-size:17px;white-space:nowrap}.ht b{color:var(--gold)}
@@ -3210,4 +3214,16 @@ function tt17Mount(){const play=$("#tt17play");if(!play||!sim)return;
 })();
 
 
+
+/* v18: long-press / swipe must never open the browser image menu */
+(function(){
+ const editable=e=>e.target&&e.target.closest&&e.target.closest("input,textarea,[contenteditable]");
+ document.addEventListener("contextmenu",e=>{if(!editable(e))e.preventDefault()},{capture:true});
+ document.addEventListener("selectstart",e=>{if(!editable(e))e.preventDefault()},{capture:true});
+ document.addEventListener("dragstart",e=>e.preventDefault(),{capture:true});
+ const lock=root=>{(root.querySelectorAll?root.querySelectorAll("img"):[]).forEach(im=>{im.draggable=false;im.setAttribute("draggable","false")})};
+ lock(document);
+ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.tagName==="IMG"){n.draggable=false;n.setAttribute("draggable","false")}lock(n)}})))
+  .observe(document.body,{childList:true,subtree:true});
+})();
 </script></body></html>
