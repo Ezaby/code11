@@ -2889,4 +2889,325 @@ function tt16Consequence(host){
  render();
 })();
 
+
+/* ===== Ten Ten v17: "إيدك هي الأداة على الشغل نفسه" =====
+   Product interaction = the player's hand working directly on the work
+   inside the realistic scene. Swipe across the loom and cloth grows;
+   rub the wood and it shines; circle the wheel and clay takes shape;
+   sweep the plant and leaves fall into the basket. The scene responds
+   to hand movement, speed, direction and accuracy. No coloured shapes,
+   no sorting cards, no tap-counting, no shaking, no frames. */
+const TT17_GEST={
+ herb:   [["sweep","امسح بايدك على النبات واقطف","مرّر صوبعك على الأعشاب الناضجة — اللي يلمسه صوبعك يقع في السلة"],
+         ["rub","افرك الحزم بين كفوفك","رايح جاي برفق عشان تنضف من التراب من غير ما تتكسر"],
+         ["decide"],["sweep","انشرها تجف بايدك","امسح على الحصير ووزّع الأعشاب طبقة واحدة"],
+         ["pour","عبّي بالميزان","اسحب لتحت وافضل ماسك تصب — وسيب في المنطقة الدهبية"],
+         ["wipe","امسح وافحص بايدك","مرّر ايدك على الشحنة كلها — العيب هيبان تحت صوبعك"]],
+ fresh:  [["sweep","امسح بايدك على الثمار واقطف","مرّر صوبعك على الناضج بس — الأخضر سيبه يكمل"],
+         ["rub","لمّع الثمرة بكفك","دعك خفيف يشيل التراب ويرجع اللمعة"],
+         ["decide"],["sweep","رتّبها في الصناديق بايدك","امسح ورتّب طبقة فوق طبقة من غير ضغط"],
+         ["pour","عبّي بالميزان","اسحب لتحت وافضل ماسك تصب — وسيب في المنطقة الدهبية"],
+         ["wipe","امسح وافحص بايدك","مرّر ايدك على الشحنة — الطري الفاسد هيبان"]],
+ dates:  [["sweep","امسح بايدك على الشمروخ واجني","مرّر صوبعك على التمر الناضج — هيقع في القفة"],
+         ["rub","افرك التمر بين كفوفك","رايح جاي يشيل الغبار ويلمّع القشرة"],
+         ["decide"],["sweep","انشره ينشف بايدك","امسح ووزّعه على الحصير طبقة واحدة"],
+         ["pour","عبّي بالميزان","اسحب لتحت وافضل ماسك تصب — وسيب في المنطقة الدهبية"],
+         ["wipe","امسح وافحص بايدك","مرّر ايدك — المسوّس هيبان تحت صوبعك"]],
+ oil:    [["sweep","امسح بايدك على الغصن واجني","مرّر صوبعك على الزيتون الأسود الممتلئ"],
+         ["rub","افرك الحب بين كفوفك","دعك يشيل الورق والتراب قبل العصر"],
+         ["decide"],["circle","قلّب العجينة بايدك","حركة دائرية ثابتة عشان الزيت يطلع صافي"],
+         ["pour","صب الزيت بالميزان","اسحب لتحت وافضل ماسك تصب — وسيب في المنطقة الدهبية"],
+         ["wipe","امسح وافحص بايدك","مرّر ايدك على العبوات — التسريب هيبان"]],
+ grain:  [["sweep","امسح بايدك على السنابل واحصد","مرّر صوبعك على الدهبي المنحني بس"],
+         ["rub","افرك السنابل بين كفوفك","رايح جاي يفصل الحب عن القش"],
+         ["decide"],["sweep","ذرّي الحب بايدك في الهوا","امسح ووزّع — القش يطير والحب يقع"],
+         ["pour","عبّي الشكاير بالميزان","اسحب لتحت وافضل ماسك تصب — وسيب في المنطقة الدهبية"],
+         ["wipe","امسح وافحص بايدك","مرّر ايدك على الحب — الأسود المريض هيبان"]],
+ fish:   [["pull","اسحب الشبكة بايدك لفوق","شد لفوق ببطء وثبات — الشد العنيف يقطع الشبكة"],
+         ["rub","نضّف السمك بايدك","دعك رايح جاي يشيل القشر والرمل"],
+         ["decide"],["sweep","رتّبه على الثلج بايدك","امسح ورتّب صفوف من غير ما يتفعص"],
+         ["pour","صب الثلج بالميزان","اسحب لتحت وافضل ماسك تصب — وسيب في المنطقة الدهبية"],
+         ["wipe","امسح وافحص بايدك","مرّر ايدك — الفاسد الطري هيبان"]],
+ animal: [["sweep","اجمع بايدك برفق","امسح واجمع واحدة واحدة من غير كسر"],
+         ["rub","نضّف بايدك","دعك خفيف رايح جاي"],
+         ["decide"],["sweep","رتّب في الأطباق بايدك","امسح ورتّب من غير ضغط"],
+         ["pour","عبّي بالميزان","اسحب لتحت وافضل ماسك تصب — وسيب في المنطقة الدهبية"],
+         ["wipe","امسح وافحص بايدك","مرّر ايدك — المشروخ هيبان"]],
+ textile:[["weave","مرّر ايدك على النول وانسج","رايح جاي على عرض النول — كل مشوار صف قماش جديد"],
+         ["pull","شد الخيوط بايدك لفوق","اسحب لفوق بثبات عشان النسج يشد وما يفكش"],
+         ["decide"],["rub","نعّم القماش بكفك","دعك رايح جاي على النسيج كله"],
+         ["circle","لف القماش بايدك","حركة دائرية تلف التوب على نفسه"],
+         ["wipe","امسح وافحص بايدك","مرّر ايدك على القماش — العيب هيبان تحت صوبعك"]],
+ craft:  [["rub","صنفر بايدك على الخشب","رايح جاي مع اتجاه الألياف — السرعة الزيادة تخرب السطح"],
+         ["rub","لمّع بايدك","دعك دائري خفيف لحد ما الخشب يلمع"],
+         ["decide"],["sweep","ادهن بايدك طبقة أخيرة","امسح بثبات في اتجاه واحد"],
+         ["circle","لفّها وغلّفها بايدك","حركة دائرية تلف التغليف حوالين القطعة"],
+         ["wipe","امسح وافحص بايدك","مرّر ايدك — الشرخ هيبان تحت صوبعك"]],
+ industry:[["circle","عايِر بايدك على المؤشر","لف ببطء وثبات لحد ما تثبت على العلامة"],
+         ["rub","نضّف الخط بايدك","دعك رايح جاي على السطح كله"],
+         ["decide"],["sweep","مرّر العيّنات بايدك","امسح ورتّب على الخط"],
+         ["pour","عبّي بالميزان","اسحب لتحت وافضل ماسك تصب — وسيب في المنطقة الدهبية"],
+         ["wipe","امسح وافحص بايدك","مرّر ايدك — العيب هيبان"]],
+ service:[["sweep","ارسم رحلة العميل بايدك","امسح على المشهد من الاستقبال للوداع"],
+         ["rub","جهّز المكان بايدك","دعك وترتيب رايح جاي لحد ما يلمع"],
+         ["decide"],["sweep","رتّب البرنامج بايدك","امسح ورتّب المحطات"],
+         ["pour","سعّر العرض بالميزان","اسحب لتحت وافضل ماسك — وسيب في المنطقة الدهبية"],
+         ["wipe","امسح وافحص بايدك","مرّر ايدك على كل التفاصيل"]],
+ food:   [["circle","اخلط بايدك حركة دائرية","لف بثبات — السرعة الزيادة تبوّظ القوام"],
+         ["rub","اعجن بايدك","ادفع واطوي رايح جاي لحد ما يتماسك"],
+         ["decide"],["sweep","شكّل بايدك","امسح وشكّل القطع واحدة واحدة"],
+         ["pour","عبّي بالميزان","اسحب لتحت وافضل ماسك تصب — وسيب في المنطقة الدهبية"],
+         ["wipe","امسح وافحص بايدك","مرّر ايدك — المنتفخ الفاسد هيبان"]]
+};
+function tt17Gest(){const n=sim.name;
+ if(/فخار/.test(n))return[
+  ["circle","لف بايدك على عجلة الفخار وشكّل","حركة دائرية ثابتة حوالين الطين — ايدك هي اللي بتطلع الشكل"],
+  ["rub","نعّم جدار القطعة بكفك","دعك رايح جاي برفق — الضغط العنيف يعوّجها"],
+  ["decide"],
+  ["sweep","زخرف بايدك على القطعة","امسح خطوطك على الطين وهو طري"],
+  ["circle","لفّها وغلّفها بايدك","حركة دائرية تلف التغليف حوالين القطعة"],
+  ["wipe","امسح وافحص بايدك","مرّر ايدك — الشرخ الخفي هيبان تحت صوبعك"]];
+ if(/أثاث/.test(n))return[
+  ["rub","صنفر بايدك على الخشب","رايح جاي مع الألياف — السرعة الزيادة تخرب السطح"],
+  ["rub","لمّع بايدك لحد ما يبرق","دعك دائري خفيف و الخشب بيستجيب لايدك"],
+  ["decide"],
+  ["sweep","ادهن بايدك طبقة أخيرة","امسح بثبات في اتجاه واحد"],
+  ["circle","لفّها وغلّفها بايدك","حركة دائرية تلف التغليف"],
+  ["wipe","امسح وافحص بايدك","مرّر ايدك — العقدة المشروخة هتبان"]];
+ if(/عسل/.test(n))return[
+  ["circle","قلّب العصارة بايدك","حركة دائرية على نار هادية — ما توقفش ايدك"],
+  ["rub","اكشط الرغوة بايدك","دعك رايح جاي على السطح"],
+  ["decide"],
+  ["sweep","صفّي بايدك","امسح وصفّي طبقة طبقة"],
+  ["pour","عبّي البرطمانات بالميزان","اسحب لتحت وافضل ماسك تصب — وسيب في الدهبي"],
+  ["wipe","امسح وافحص بايدك","مرّر ايدك على البرطمانات — التسريب هيبان"]];
+ return TT17_GEST[sim.cat]||TT17_GEST.fresh}
+let tt17=null;
+function scSim17(){if(!sim)return scProd14();
+ const steps=tt17Gest();
+ if(sim.stage>=steps.length)return scRoute10();
+ const st=steps[sim.stage],isDec=st[0]==="decide";
+ const c=tt16Cat();
+ return `<div class="scene">
+ <p class="sub" style="text-align:center;font-weight:900;margin:2px 0">${sim.name} · ${sim.gov} — خطوة ${sim.stage+1} من ${steps.length}</p>
+ <div class="progress"><i style="width:${sim.stage/steps.length*100}%"></i></div>
+ <div class="tt17wrap"><img class="tt17bg" src="${tt16Bg()}">
+  <div class="tt17shade"></div>
+  <div class="tt17head"><h3>${isDec?"قرار له تمن":st[1]}</h3>
+  <p>${isDec?"اختار طريقك — كل اختيار بيكسب حاجة ويدفع حاجة":st[2]}</p></div>
+  <div class="tt17q">الجودة <b id="tt16q">${Math.round(sim.quality)}</b></div>
+  <div id="tt17play"></div>
+  <div class="tt17bar"><i id="tt17prog"></i></div>
+  <div class="tt16feed" id="tt16feed"></div>
+ </div>
+ <div class="meters"><div class="meter">الجودة<b id="tt16q2">${Math.round(sim.quality)}</b></div>
+ <div class="meter">سليم<b id="tt16good">${sim.good}</b></div><div class="meter">أخطاء<b id="tt16bad">${sim.bad}</b></div>
+ <div class="meter">الخطوة<b>${sim.stage+1}/${steps.length}</b></div></div></div>`}
+function tt17Mount(){const play=$("#tt17play");if(!play||!sim)return;
+ const steps=tt17Gest(),st=steps[sim.stage];
+ tt16={finished:false};
+ if(sim.stage===0&&sim.quality>=100){sim.quality=78;tt16Sync()}
+ if(st[0]==="decide"){const c=tt16Cat();
+  play.innerHTML=`<div class="tt17dec">${c.dec.map((o,i)=>
+   `<button class="tt17opt" data-i="${i}"><b>${o[0]}</b><span>${o[1]}</span></button>`).join("")}</div>`;
+  play.querySelectorAll(".tt17opt").forEach(b=>b.onclick=()=>{
+   const o=c.dec[+b.dataset.i];
+   play.querySelectorAll(".tt17opt").forEach(x=>{x.disabled=true;if(x!==b)x.style.opacity=".3"});
+   b.classList.add("sel");tt16Hit(o[2],o[3]);
+   const w=document.querySelector(".tt17wrap");
+   if(w)w.style.filter=o[2]>=3?"brightness(1.13) saturate(1.14)":o[2]<0?"brightness(.78) saturate(.75)":"";
+   const bar=$("#tt17prog");if(bar)bar.style.width="100%";
+   setTimeout(tt16Done,1600)});
+  return}
+ play.innerHTML=`<canvas id="tt17cv"></canvas>
+  <div class="tt17hint" id="tt17hint">${{sweep:"امسح بايدك على الشغل…",rub:"ادعك رايح جاي…",
+   weave:"مرّر ايدك رايح جاي على النول…",pull:"اسحب بثبات…",circle:"لف حركة دائرية…",
+   pour:"اسحب لتحت وافضل ماسك…",wipe:"مرّر ايدك على الكل…"}[st[0]]}</div>`;
+ const cv=$("#tt17cv"),wrap=document.querySelector(".tt17wrap");
+ const W=wrap.clientWidth,H=wrap.clientHeight,dpr=Math.min(2,devicePixelRatio||1);
+ cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";
+ const ctx=cv.getContext("2d");ctx.scale(dpr,dpr);
+ const S={type:st[0],p:0,acc:1,damage:0,down:false,lx:0,ly:0,lt:0,dirX:0,travel:0,
+  cells:new Set(),angle:0,lastAng:null,fill:0,packs:0,particles:[],trail:[],scratches:[],
+  shine:0,rows:0,basket:0,shape:0,cool:0,done:false,raf:0};
+ tt17=S;
+ const zone={x:W*.08,y:H*.30,w:W*.84,h:H*.52};
+ const cx=W/2,cy=H*.56;
+ function prog(v){S.p=Math.min(1,S.p+v);
+  const bar=$("#tt17prog");if(bar)bar.style.width=(S.p*100)+"%";
+  if(S.p>=0.999&&!S.done){S.done=true;
+   const bonus=Math.round((S.acc-.55)*10);
+   tt16Hit(Math.max(-4,bonus),bonus>=3?"ايد صنايعي — الشغل بيبان عليه":
+    bonus>=0?"خلصت الخطوة بايدك":"خلصت بس الشغل اتأذى من ايدك");
+   setTimeout(()=>{cancelAnimationFrame(S.raf);tt16Done()},950)}}
+ function hurt(msg){const now=performance.now();if(now<S.cool)return;S.cool=now+1400;
+  S.damage++;S.acc=Math.max(.2,S.acc-.14);tt16Hit(-3,msg)}
+ function spawn(x,y,n,col,vy){for(let i=0;i<n;i++)S.particles.push(
+  {x:x+(Math.random()-.5)*26,y:y+(Math.random()-.5)*14,
+   vx:(Math.random()-.5)*1.4,vy:vy??(1+Math.random()*2),life:1,col,r:2+Math.random()*3.4})}
+ function draw(){ctx.clearRect(0,0,W,H);
+  /* work-zone glow follows progress */
+  const g=ctx.createRadialGradient(cx,cy,10,cx,cy,W*.62);
+  g.addColorStop(0,`rgba(255,214,120,${.10+S.p*.16})`);g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  if(S.type==="weave"){ /* cloth grows row by row from the loom */
+   const rows=Math.floor(S.p*16),rw=zone.w*.92,rx=cx-rw/2,ry=H*.80;
+   for(let i=0;i<rows;i++){const yy=ry-i*8;
+    ctx.fillStyle=i%3===0?"rgba(150,38,44,.94)":i%3===1?"rgba(222,196,150,.94)":"rgba(44,74,96,.94)";
+    ctx.fillRect(rx,yy,rw,6.6);
+    ctx.fillStyle="rgba(255,240,210,.75)";
+    for(let d=0;d<rw;d+=18)ctx.fillRect(rx+d+(i%2?9:0),yy+2.2,7,2)}
+   ctx.fillStyle="rgba(90,58,32,.95)";ctx.fillRect(rx-8,ry+4,rw+16,9)}
+  if(S.type==="circle"){ /* clay / roll takes shape under the hand */
+   const cyv=H*.65,hgt=40+S.p*104,wid=104-S.p*30;
+   const grd=ctx.createLinearGradient(cx-wid/2,0,cx+wid/2,0);
+   grd.addColorStop(0,"#5f3a26");grd.addColorStop(.38,"#b57a52");grd.addColorStop(.55,"#d29a6e");grd.addColorStop(1,"#54331f");
+   ctx.fillStyle=grd;ctx.beginPath();
+   ctx.moveTo(cx-wid*.40,cyv+hgt/2);
+   ctx.bezierCurveTo(cx-wid*.54,cyv+hgt*.08,cx-wid*.34,cyv-hgt*.34,cx-wid*.17,cyv-hgt/2);
+   ctx.lineTo(cx+wid*.17,cyv-hgt/2);
+   ctx.bezierCurveTo(cx+wid*.34,cyv-hgt*.34,cx+wid*.54,cyv+hgt*.08,cx+wid*.42,cyv+hgt/2);
+   ctx.closePath();ctx.fill();
+   ctx.fillStyle="rgba(58,34,20,.9)";
+   ctx.beginPath();ctx.ellipse(cx,cyv-hgt/2,wid*.20,6.4,0,0,7);ctx.fill();
+   ctx.strokeStyle="rgba(255,226,190,.65)";ctx.lineWidth=2;
+   ctx.beginPath();ctx.ellipse(cx,cyv-hgt/2,wid*.20,6.4,0,Math.PI*.15,Math.PI*.85);ctx.stroke();
+   ctx.fillStyle="rgba(0,0,0,.28)";
+   ctx.beginPath();ctx.ellipse(cx,cyv+hgt/2+5,wid*.46,7,0,0,7);ctx.fill()}
+  if(S.type==="rub"||S.type==="wipe"){ /* shine spreads where the hand worked */
+   ctx.globalCompositeOperation="lighter";
+   S.cells.forEach(k=>{const[a,b]=k.split(",").map(Number);
+    const x=zone.x+(a+.5)*zone.w/7,y=zone.y+(b+.5)*zone.h/5;
+    const rg=ctx.createRadialGradient(x,y,2,x,y,44);
+    rg.addColorStop(0,"rgba(255,236,190,.34)");rg.addColorStop(1,"rgba(255,236,190,0)");
+    ctx.fillStyle=rg;ctx.beginPath();ctx.arc(x,y,44,0,7);ctx.fill()});
+   ctx.globalCompositeOperation="source-over"}
+  if(S.type==="sweep"||S.type==="pull"){ /* basket fills with the harvest */
+   const bw=118,bx=cx-bw/2,by=H*.855;
+   ctx.fillStyle="rgba(122,84,44,.96)";ctx.beginPath();
+   ctx.moveTo(bx,by);ctx.lineTo(bx+bw,by);ctx.lineTo(bx+bw-16,by+44);ctx.lineTo(bx+16,by+44);
+   ctx.closePath();ctx.fill();
+   ctx.strokeStyle="rgba(70,44,20,.8)";ctx.lineWidth=2;
+   for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(bx+4,by+i*11);ctx.lineTo(bx+bw-4,by+i*11);ctx.stroke()}
+   const fill=Math.floor(S.p*22);
+   for(let i=0;i<fill;i++){const fx=bx+16+(i%8)*13,fy=by-4-Math.floor(i/8)*11;
+    ctx.fillStyle=i%3?"rgba(96,138,70,.95)":"rgba(150,170,92,.95)";ctx.beginPath();
+    ctx.ellipse(fx,fy,8,5.4,.6,0,7);ctx.fill()}}
+  if(S.type==="pour"){ /* jug tilts, stream falls, vessel fills */
+   const vx=cx-52,vy=H*.52,vw=104,vh=170;
+   ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=3;
+   ctx.beginPath();ctx.moveTo(vx,vy);ctx.lineTo(vx,vy+vh);ctx.lineTo(vx+vw,vy+vh);
+   ctx.lineTo(vx+vw,vy);ctx.stroke();
+   ctx.fillStyle="rgba(127,191,95,.30)";
+   ctx.fillRect(vx+3,vy+vh*(1-.78),vw-6,vh*.16);
+   ctx.strokeStyle="#7fbf5f";ctx.setLineDash([6,5]);ctx.lineWidth=2;
+   ctx.strokeRect(vx+3,vy+vh*(1-.78),vw-6,vh*.16);ctx.setLineDash([]);
+   const fh=vh*S.fill/100;
+   const fg=ctx.createLinearGradient(0,vy+vh-fh,0,vy+vh);
+   fg.addColorStop(0,"#f6d47c");fg.addColorStop(1,"#c98f2a");
+   ctx.fillStyle=fg;ctx.fillRect(vx+3,vy+vh-fh,vw-6,fh);
+   if(S.down&&S.fill>0&&S.fill<100){ctx.strokeStyle="rgba(246,212,124,.95)";
+    ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(cx,vy-96);
+    ctx.quadraticCurveTo(cx+6,vy-40,cx,vy+vh-fh);ctx.stroke();
+    spawn(cx,vy+vh-fh,2,"#f6d47c",.4)}
+   ctx.fillStyle="#fff";ctx.font="900 16px sans-serif";ctx.textAlign="center";
+   ctx.fillText("عبوة "+["١","٢","٣"][Math.min(2,S.packs)]+" من ٣",cx,vy+vh+30)}
+  /* hand trail */
+  if(S.trail.length>1){ctx.strokeStyle="rgba(255,222,150,.38)";ctx.lineWidth=7;
+   ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();
+   ctx.moveTo(S.trail[0].x,S.trail[0].y);
+   S.trail.forEach(pt=>ctx.lineTo(pt.x,pt.y));ctx.stroke()}
+  /* damage scratches stay on the work */
+  ctx.strokeStyle="rgba(40,24,14,.85)";ctx.lineWidth=2.4;
+  S.scratches.forEach(s=>{ctx.beginPath();ctx.moveTo(s.x1,s.y1);ctx.lineTo(s.x2,s.y2);ctx.stroke()});
+  S.particles=S.particles.filter(pt=>pt.life>0);
+  S.particles.forEach(pt=>{pt.x+=pt.vx;pt.y+=pt.vy;pt.life-=.016;
+   ctx.globalAlpha=Math.max(0,pt.life);ctx.fillStyle=pt.col;
+   ctx.beginPath();ctx.ellipse(pt.x,pt.y,pt.r,pt.r*.62,.7,0,7);ctx.fill()});
+  ctx.globalAlpha=1;
+  S.raf=requestAnimationFrame(draw)}
+ draw();
+ function pos(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+ cv.addEventListener("pointerdown",e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);
+  const p=pos(e);S.down=true;S.lx=p.x;S.ly=p.y;S.lt=performance.now();
+  S.trail=[p];S.lastAng=Math.atan2(p.y-cy,p.x-cx);
+  const hint=$("#tt17hint");if(hint)hint.style.opacity="0"});
+ cv.addEventListener("pointermove",e=>{if(!S.down||S.done)return;
+  const p=pos(e),now=performance.now(),dt=Math.max(8,now-S.lt);
+  const dx=p.x-S.lx,dy=p.y-S.ly,dist=Math.hypot(dx,dy),speed=dist/dt;
+  S.trail.push(p);if(S.trail.length>16)S.trail.shift();
+  const inZone=p.x>zone.x&&p.x<zone.x+zone.w&&p.y>zone.y-40&&p.y<zone.y+zone.h+60;
+  if(speed>2.6&&dist>26){hurt("ايدك سريعة زيادة — الشغل بيبوظ");
+   S.scratches.push({x1:S.lx,y1:S.ly,x2:p.x,y2:p.y})}
+  else if(inZone&&dist>3){
+   const col={herb:"#8fce6a",textile:"#e8b93e",fish:"#bfe3ea"}[sim.cat]||"#f2d492";
+   if(S.type==="sweep"||S.type==="wipe"){
+    const a=Math.floor((p.x-zone.x)/zone.w*7),b=Math.floor((p.y-zone.y)/zone.h*5);
+    const k=a+","+b;
+    if(a>=0&&a<7&&b>=0&&b<5&&!S.cells.has(k)){S.cells.add(k);
+     spawn(p.x,p.y,5,col);prog(1/26);ttSound("pop")}}
+   else if(S.type==="rub"||S.type==="weave"){
+    if(Math.abs(dx)>Math.abs(dy)*1.15){S.travel+=Math.abs(dx);
+     const d=Math.sign(dx);
+     if(S.dirX&&d!==S.dirX&&S.travel>70){S.travel=0;spawn(p.x,p.y,6,col,.6);
+      prog(S.type==="weave"?1/16:1/14);ttSound("pop")}
+     S.dirX=d}
+    else if(dist>30)hurt(S.type==="weave"?"المكوك يمشي بالعرض — ايدك رايح جاي":"الدعك رايح جاي مع الألياف");
+    const a=Math.floor((p.x-zone.x)/zone.w*7),b=Math.floor((p.y-zone.y)/zone.h*5);
+    if(a>=0&&a<7&&b>=0&&b<5)S.cells.add(a+","+b)}
+   else if(S.type==="pull"){
+    if(dy<-4){S.travel+=-dy;spawn(p.x,p.y,2,col,2.4);
+     if(S.travel>64){S.travel=0;prog(1/9);ttSound("pop")}}
+    else if(dy>16)hurt("بتزق لتحت — الشغل عايز شد لفوق بثبات")}
+   else if(S.type==="circle"){
+    const ang=Math.atan2(p.y-cy,p.x-cx);
+    if(S.lastAng!==null){let da=ang-S.lastAng;
+     while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
+     if(Math.hypot(p.x-cx,p.y-cy)>34){S.angle+=Math.abs(da);
+      if(S.angle>Math.PI*2){S.angle=0;spawn(p.x,p.y,7,col,.5);prog(1/7);ttSound("pop")}}}
+    S.lastAng=ang}
+   else if(S.type==="pour"){
+    if(dy>0)S.fill=Math.min(100,S.fill+dy*.34)}
+  }
+  S.lx=p.x;S.ly=p.y;S.lt=now});
+ function up(){if(!S.down)return;S.down=false;S.trail=[];
+  if(S.type==="pour"&&!S.done){
+   const f=S.fill;
+   if(f>=62&&f<=78)tt16Hit(2.5,"ميزان مظبوط على الشعرة");
+   else if(f>78)tt16Hit(-4,"زوّدت — هدر وخسارة");
+   else if(f>8)tt16Hit(-4,"نقّصت — العميل هيحس بالغش");
+   else return;
+   S.packs++;S.fill=0;prog(1/3)}}
+ cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+}
+(function(){
+ const st=document.createElement("style");
+ st.textContent=`
+ .tt17wrap{position:relative;border-radius:26px;overflow:hidden;border:1px solid var(--line);min-height:64vh;background:#0a0d16;margin:10px 0;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+ .tt17bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+ .tt17shade{position:absolute;inset:0;background:linear-gradient(rgba(6,8,14,.58),transparent 32%,transparent 62%,rgba(6,8,14,.66))}
+ .tt17head{position:relative;padding:16px 18px 4px;padding-inline-end:118px;color:#fff;text-shadow:0 2px 10px #000;z-index:2}
+ .tt17head h3{margin:0;font-size:24px;font-weight:900}
+ .tt17head p{margin:4px 0 0;font-size:15.5px;font-weight:800;line-height:1.5}
+ .tt17q{position:absolute;top:14px;inset-inline-end:14px;background:rgba(6,8,14,.85);color:var(--gold);border:2px solid var(--gold);border-radius:999px;padding:4px 14px;font-weight:900;z-index:3}
+ #tt17play{position:absolute;inset:0;z-index:2}
+ #tt17cv{position:absolute;inset:0;touch-action:none}
+ .tt17hint{position:absolute;bottom:15%;left:0;right:0;text-align:center;color:#fff;font-weight:900;font-size:18px;text-shadow:0 2px 12px #000;transition:opacity .4s;pointer-events:none;animation:tt16pulse 1.8s infinite}
+ .tt17bar{position:absolute;bottom:44px;left:16px;right:16px;height:9px;border-radius:99px;background:rgba(255,255,255,.28);z-index:3;overflow:hidden}
+ .tt17bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fbf5f,#e8b93e);border-radius:99px;transition:width .25s}
+ .tt17wrap .tt16feed{bottom:2px}
+ .tt17dec{position:absolute;left:14px;right:14px;bottom:64px;display:flex;flex-direction:column;gap:10px}
+ .tt17opt{text-align:right;padding:15px 17px;border-radius:18px;border:2px solid rgba(255,255,255,.4);background:rgba(6,8,14,.74);color:#fff;cursor:pointer;backdrop-filter:blur(3px)}
+ .tt17opt b{display:block;font-size:19px;font-weight:900}
+ .tt17opt span{font-size:15px;font-weight:800;opacity:.92}
+ .tt17opt.sel{border-color:var(--gold);background:rgba(90,66,10,.85)}`;
+ document.head.appendChild(st);
+ SCENES.sim=scSim17;
+ const _r17=render;
+ render=function(){_r17();
+  if(cur==="sim"&&sim&&sim.stage<tt17Gest().length)tt17Mount()};
+ render();
+})();
+
+
 </script></body></html>
