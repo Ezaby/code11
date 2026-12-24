@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>قافلة شفرة البريكس — دوري المحافظات لمحاكاة بريكس</title>
+<meta name="description" content="منصة محاكاة بريكس للشباب: وفود، تفاوض وأزمات، ثقافة شعبية، تحدي المنتج المحلي، وخريطة فرص بريكس للمحافظات.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d12;--panel:#151923;--panel2:#1b2030;--line:#2a3042;--gold:#e8b93e;--gold2:#c9971f;--txt:#f6f0dd;--mut:#b7b09c;--grn:#7fd18b;--red:#e06c5c;--blu:#6cb3e0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:Cairo,system-ui,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55}
+header{position:sticky;top:0;z-index:30;background:rgba(11,13,18,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hbar{max-width:1080px;margin:auto;display:flex;align-items:center;gap:10px;padding:10px 14px}
+.logo{width:44px;height:44px;flex:0 0 44px}
+.htitle{font-weight:900;font-size:19px;line-height:1.15}.htitle b{color:var(--gold)}
+.hsub{color:var(--mut);font-size:12px;font-weight:700}
+.hsp{flex:1}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:800;white-space:nowrap}
+.chip b{color:var(--gold)}
+.iconbtn{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:12px;width:42px;height:42px;display:grid;place-items:center}
+.iconbtn svg{width:20px;height:20px}
+main{position:relative;z-index:1;max-width:1080px;margin:auto;padding:18px 14px 110px}
+.scene{display:none;animation:fade .45s ease}
+.scene.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero{text-align:center;padding:26px 10px 8px}
+.hero h1{font-size:clamp(34px,7vw,58px);font-weight:900;margin:6px 0 4px;line-height:1.15}
+.hero h1 b{color:var(--gold)}
+.hero p{color:var(--mut);font-size:clamp(15px,2.6vw,19px);font-weight:600;max-width:640px;margin:8px auto}
+.world{max-width:760px;margin:10px auto 4px;width:100%}
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:22px}
+.gate{position:relative;text-align:right;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px 18px 16px;color:var(--txt);overflow:hidden;transition:transform .2s,border-color .2s;min-height:168px}
+.gate:hover{transform:translateY(-4px);border-color:var(--gold2)}
+.gate .num{position:absolute;top:12px;left:16px;font-size:44px;font-weight:900;color:rgba(232,185,62,.14);line-height:1}
+.gate svg{width:40px;height:40px;color:var(--gold)}
+.gate h3{margin:10px 0 4px;font-size:20px;font-weight:900}
+.gate p{margin:0;color:var(--mut);font-size:14px;font-weight:600;line-height:1.6}
+.gate .done{position:absolute;bottom:14px;left:16px;color:var(--grn);font-weight:900;font-size:13px;display:none}
+.gate.finished{border-color:#2f5b38}.gate.finished .done{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;margin:14px 0}
+.card h2{margin:0 0 6px;font-size:26px;font-weight:900}.card h2 b{color:var(--gold)}
+.card .lead{color:var(--mut);font-weight:600;line-height:1.8;margin:0 0 14px}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:15px 18px;font-weight:900;font-size:17px;min-height:56px;transition:transform .15s}
+.btn:active{transform:scale(.985)}
+.btn.gold{background:var(--gold);color:#1a1405}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn.small{width:auto;display:inline-block;padding:10px 18px;min-height:46px;font-size:15px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}.btnrow .btn{flex:1}
+input,select,textarea{font:inherit;width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:#0e1119;color:#fff;margin:6px 0 14px;font-weight:600}
+label{font-weight:800;font-size:14px;color:#ddd3b8}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.seat{background:#10141f;border:1px solid var(--line);border-radius:18px;padding:16px 10px;text-align:center;color:var(--txt);transition:border-color .2s,transform .2s}
+.seat:hover{transform:translateY(-3px)}
+.seat.sel{border-color:var(--gold);background:#221b09}
+.seat .flag{font-size:40px;line-height:1.1}
+.seat .name{font-weight:900;font-size:16px}
+.seat .tag{color:var(--mut);font-size:12px;font-weight:700}
+.seat .tag.inv{color:var(--gold)}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0}
+.meterbox{background:#10141f;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.meterbox .row{display:flex;justify-content:space-between;font-weight:900;font-size:14px}
+.meter{height:11px;background:#232839;border-radius:99px;overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.meter i.low{background:var(--red)}.meter i.high{background:var(--grn)}
+.news{background:#33120f;border:1px solid #7a2b2b;border-radius:16px;padding:14px 16px;font-weight:800;line-height:1.7;margin:12px 0}
+.news b{color:#ff9d8a}
+.ticker{background:#1a1405;border:1px solid var(--gold2);border-radius:14px;padding:9px 14px;font-weight:800;overflow:hidden;white-space:nowrap;margin:12px 0;color:#f3d98b}
+.ticker span{display:inline-block;animation:tick 26s linear infinite}
+@keyframes tick{from{transform:translateX(-60%)}to{transform:translateX(100%)}}
+.decision{width:100%;text-align:right;background:#10141f;color:var(--txt);border:1px solid var(--line);border-radius:18px;padding:16px;margin:9px 0;transition:border-color .2s}
+.decision b{font-size:17px}
+.decision small{display:block;color:var(--mut);font-weight:600;line-height:1.7;margin-top:3px}
+.decision.sel{border-color:var(--gold);background:#221b09}
+.decision .fx{display:none;margin-top:10px;font-weight:900;font-size:14px}
+.decision.sel .fx{display:block}
+.fx .up{color:var(--grn)}.fx .dn{color:var(--red)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.kv div{background:#10141f;border:1px solid var(--line);border-radius:16px;padding:14px}
+.kv .k{color:var(--mut);font-size:13px;font-weight:800}
+.kv .v{font-size:22px;font-weight:900;color:var(--gold)}
+.kv .y{color:var(--mut);font-size:12px;font-weight:700}
+.bigflag{font-size:76px;line-height:1;text-align:center}
+.center{text-align:center}
+.mut{color:var(--mut);font-weight:600;line-height:1.8}
+.pill{display:inline-block;background:#221b09;border:1px solid var(--gold2);color:#f3d98b;border-radius:99px;padding:4px 14px;font-weight:900;font-size:13px;margin:3px}
+.pill.grn{background:#12261a;border-color:#2f5b38;color:#a5e3b0}
+nav#dock{position:fixed;bottom:0;right:0;left:0;z-index:30;background:rgba(11,13,18,.95);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.dockin{max-width:1080px;margin:auto;display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.dockbtn{background:none;border:0;color:var(--mut);font-weight:800;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 8px;border-radius:14px;min-width:58px}
+.dockbtn svg{width:24px;height:24px}
+.dockbtn.on{color:var(--gold);background:#1d1808}
+#toast{position:fixed;bottom:96px;right:50%;transform:translateX(50%) translateY(20px);background:#221b09;border:1px solid var(--gold);color:#f6f0dd;border-radius:16px;padding:13px 20px;font-weight:900;z-index:60;opacity:0;pointer-events:none;transition:.35s;max-width:92vw;text-align:center;line-height:1.6}
+#toast.show{opacity:1;transform:translateX(50%)}
+.mapwrap{position:relative;background:#0e1420;border:1px solid var(--line);border-radius:22px;padding:14px;overflow:hidden}
+.pin{position:absolute;width:30px;height:30px;margin:-15px;border-radius:50%;background:var(--gold);color:#1a1405;border:2px solid #0b0d12;font-weight:900;font-size:13px;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.pin.empty{background:#2a3042;color:var(--mut)}
+.opp{background:#10141f;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0}
+.opp b{color:var(--gold)}
+.score{font-size:64px;font-weight:900;color:var(--gold);line-height:1}
+.progress{height:12px;background:#232839;border-radius:99px;overflow:hidden;margin:10px 0}
+.progress i{display:block;height:100%;background:var(--gold);transition:width .6s}
+table{width:100%;border-collapse:collapse;font-weight:700}
+td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--gold)}
+@media(max-width:560px){.gates{grid-template-columns:1fr 1fr}.gate{min-height:150px;padding:16px 14px}.gate h3{font-size:17px}.htitle{font-size:16px}.chip{display:none}.chip.keep{display:block}}
+</style></head>
+<body>
+<canvas id="stars"></canvas>
+<header><div class="hbar">
+<svg class="logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#151923" stroke="#e8b93e" stroke-width="3"/><text x="50" y="63" text-anchor="middle" font-size="36" font-weight="900" fill="#e8b93e" font-family="Cairo">11</text><g fill="#e8b93e"><circle cx="50" cy="10" r="2.4"/><circle cx="72" cy="16" r="2.4"/><circle cx="87" cy="32" r="2.4"/><circle cx="90" cy="52" r="2.4"/><circle cx="82" cy="72" r="2.4"/><circle cx="66" cy="86" r="2.4"/><circle cx="46" cy="90" r="2.4"/><circle cx="28" cy="82" r="2.4"/><circle cx="15" cy="66" r="2.4"/><circle cx="11" cy="45" r="2.4"/><circle cx="19" cy="25" r="2.4"/></g></svg>
+<div><div class="htitle">قافلة <b>شفرة البريكس</b></div><div class="hsub">دوري المحافظات لمحاكاة بريكس</div></div>
+<div class="hsp"></div>
+<div class="chip keep" id="scoreChip">النقاط <b>0</b></div>
+<div class="chip" id="delChip">من غير وفد</div>
+<button class="iconbtn" id="soundBtn" aria-label="الصوت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+</div></header>
+<main id="app"></main>
+<div id="toast"></div>
+<nav id="dock"><div class="dockin" id="dockin"></div></nav>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const fmt=n=>n.toLocaleString("ar-EG");
+/* ===== بيانات الدول: البنك الدولي، كل رقم بسنته ===== */
+const WB={ARE:[614.4,2025,11.5,1.3],BLR:[93.4,2025,9.1,6.6],BOL:[64.8,2025,12.6,19.5],BRA:[2279.9,2025,212.8,5.0],CHN:[19498,2025,1406.6,0.1],CUB:[107.4,2020,10.9,null],EGY:[365.3,2025,118.4,14.1],ETH:[126.4,2025,135.5,13.2],IDN:[1445.6,2025,285.7,1.9],IND:[3909,2025,1463.9,2.4],IRN:[443.2,2025,92.4,42.2],KAZ:[306.3,2025,20.8,11.4],MYS:[472.7,2025,36.0,1.4],NGA:[290.8,2025,237.5,23.0],RUS:[2561.3,2025,143.5,8.7],SAU:[1273.6,2025,37.0,2.0],THA:[576.9,2025,71.6,-0.1],UGA:[62.0,2025,51.4,3.6],UZB:[169.1,2025,37.1,8.8],VNM:[514.7,2025,101.6,3.3],ZAF:[449.7,2025,64.7,3.2]};
+const C=[
+{id:"BRA",n:"البرازيل",f:"🇧🇷",t:"عضو",sell:"قهوة وفول صويا ولحوم",buy:"أسمدة ومنتجات غذائية",game:"كابويرا",gameD:"فن قتالي راقص على إيقاع الطبول، اتولد من مقاومة العبيد وبقى رمز ثقافي عالمي.",mission:"افتح سوقًا لمنتج غذائي مصري في أمريكا اللاتينية"},
+{id:"RUS",n:"روسيا",f:"🇷🇺",t:"عضو",sell:"قمح وطاقة وأسمدة",buy:"موالح وبطاطس ومنسوجات",game:"سامبو",gameD:"رياضة دفاع عن النفس روسية، مزيج جودو ومصارعة، انضباط وقوة هادية.",mission:"أمّن إمداد قمح مستقر من غير ما تكسر ميزانية وفدك"},
+{id:"IND",n:"الهند",f:"🇮🇳",t:"عضو",sell:"أدوية وتكنولوجيا وأرز",buy:"أسمدة فوسفاتية وغاز",game:"كابادي",gameD:"لعبة شعبية هندية: لاعب يقتحم ملعب الخصم وهو بيردد «كابادي» من غير ما ياخد نفس.",mission:"ابنِ شراكة أدوية وتكنولوجيا مع وفدين على الأقل"},
+{id:"CHN",n:"الصين",f:"🇨🇳",t:"عضو",sell:"إلكترونيات وآلات وسيارات كهربائية",buy:"مواد خام ومنتجات زراعية",game:"ووشو",gameD:"فنون قتالية صينية استعراضية، حركات سريعة ودقيقة كأنها رقصة قتال.",mission:"موّل مشروع بنية تحتية من بنك التنمية الجديد"},
+{id:"ZAF",n:"جنوب أفريقيا",f:"🇿🇦",t:"عضو",sell:"بلاتين ومعادن حرجة وذهب",buy:"منتجات مصنعة وغذاء",game:"مورابارابا",gameD:"لعبة لوحية استراتيجية من جنوب أفريقيا، شبه الشطرنج الشعبي، بتعلّم التخطيط.",mission:"حوّل معدنك الحرج لتصنيع محلي مش تصدير خام"},
+{id:"EGY",n:"مصر",f:"🇪🇬",t:"عضو",sell:"أسمدة وموالح وملابس وأدوية",buy:"قمح وزيوت وآلات",game:"التحطيب",gameD:"فن مصري قديم بالعصا، مسجل في اليونسكو، رقصة قوة ومهارة من صعيد مصر.",mission:"اجعل منتج محافظتك يصل لأسواق بريكس"},
+{id:"ARE",n:"الإمارات",f:"🇦🇪",t:"عضو",sell:"طاقة وخدمات لوجستية وذهب",buy:"غذاء ومنتجات استهلاكية",game:"اليولة",gameD:"رقصة تراثية بالسلاح الخشبي، مهارة ودقة على إيقاع الطبول.",mission:"كن بوابة التجارة بين بريكس وأفريقيا"},
+{id:"ETH",n:"إثيوبيا",f:"🇪🇹",t:"عضو",sell:"قهوة وجلود وحبوب زيتية",buy:"وقود وآلات وأدوية",game:"جينا",gameD:"لعبة عصا وكرة تقليدية إثيوبية، أصلها أسطورة ميلاد المسيح في التراث المحلي.",mission:"صدّر قهوتك بسعر عادل من غير وسطاء ياكلوا الربح"},
+{id:"IRN",n:"إيران",f:"🇮🇷",t:"عضو",sell:"طاقة وبتروكيماويات وفستق",buy:"غذاء وأدوية وآلات",game:"زورخانه",gameD:"رياضة تقليدية فارسية في «بيت القوة»، أثقال خشبية وإيقاع دفوف.",mission:"تاجر بالعملات الوطنية وتجاوز قيود المدفوعات"},
+{id:"IDN",n:"إندونيسيا",f:"🇮🇩",t:"عضو",sell:"نيكل وزيت نخيل وفحم",buy:"قمح وآلات وأسمدة",game:"بانجاك سيلات",gameD:"فن قتالي من جنوب شرق آسيا، حركات انسيابية مستوحاة من الطبيعة.",mission:"حوّل النيكل لصناعة بطاريات سيارات كهربائية"},
+{id:"SAU",n:"السعودية",f:"🇸🇦",t:"مدعوة — العضوية غير محسومة",sell:"نفط وبتروكيماويات",buy:"غذاء وآلات وخدمات",game:"العرضة",gameD:"رقصة الحرب والاحتفال النجدية بالسيوف والطبول.",mission:"قرر: تدخل التجمع ولا تفضل على الباب؟"},
+{id:"BLR",n:"بيلاروس",f:"🇧🇾",t:"شريك",sell:"أسمدة بوتاس وآلات زراعية",buy:"طاقة وغذاء",game:"هوكى الجليد الشعبي",gameD:"رياضة الشارع الأولى في الشتاء البيلاروسي.",mission:"بع أسمدتك لأسواق جديدة"},
+{id:"BOL",n:"بوليفيا",f:"🇧🇴",t:"شريك",sell:"ليثيوم وغاز وقصدير",buy:"آلات وغذاء",game:"تينكو",gameD:"مهرجان قتال طقسي في الأنديز، قوة وتحمل جماعي.",mission:"ليثيومك مفتاح بطاريات العالم، فاوض بسعره"},
+{id:"CUB",n:"كوبا",f:"🇨🇺",t:"شريك",sell:"أطباء وأدوية وسكر",buy:"غذاء ووقود",game:"البيسبول الشعبي",gameD:"اللعبة الوطنية، كل حي عنده فريقه.",mission:"صدّر خبرتك الطبية للعالم"},
+{id:"KAZ",n:"كازاخستان",f:"🇰🇿",t:"شريك",sell:"يورانيوم ونفط وقمح",buy:"آلات ومنتجات مصنعة",game:"كوكبار",gameD:"لعبة فرسان السهوب: خطف ذبيحة من على ظهر الحصان، قوة ومهارة.",mission:"كن ممر التجارة البري بين الصين وأوروبا"},
+{id:"MYS",n:"ماليزيا",f:"🇲🇾",t:"شريك",sell:"رقائق إلكترونية وزيت نخيل",buy:"غذاء وآلات",game:"سيباك تاكراو",gameD:"كرة قدم بالركلات البهلوانية فوق الشبكة، آسيا كلها بتلعبها.",mission:"ادخل سلسلة توريد الرقائق العالمية"},
+{id:"NGA",n:"نيجيريا",f:"🇳🇬",t:"شريك",sell:"نفط وكاكاو وسينما نوليوود",buy:"غذاء وآلات وأدوية",game:"دامبي",gameD:"ملاكمة تقليدية من شمال نيجيريا، يد ملفوفة ويد للحماية.",mission:"حوّل عدد سكانك لقوة سوق"},
+{id:"THA",n:"تايلاند",f:"🇹🇭",t:"شريك",sell:"أرز وسيارات وسياحة",buy:"طاقة وآلات",game:"مواي تاي",gameD:"فن الأطراف الثمانية، ملاكمة تايلاندية عالمية الشهرة.",mission:"بع أرزك وسياحتك لأسواق بريكس"},
+{id:"UGA",n:"أوغندا",f:"🇺🇬",t:"شريك",sell:"قهوة وذهب وشاي",buy:"وقود وآلات",game:"أومويزو",gameD:"لعبة لوحية أفريقية قديمة بالبذور والحفر.",mission:"قهوتك توصل العالم بسعرها الحقيقي"},
+{id:"UZB",n:"أوزبكستان",f:"🇺🇿",t:"شريك",sell:"ذهب وقطن وغاز",buy:"آلات وغذاء",game:"كوراش",gameD:"مصارعة أوزبكية تقليدية عمرها آلاف السنين.",mission:"قطنك يلبس مصانع بريكس"},
+{id:"VNM",n:"فيتنام",f:"🇻🇳",t:"شريك",sell:"إلكترونيات وملابس وقهوة",buy:"رقائق وآلات وقطن",game:"دا كاو",gameD:"ريشة قدم فيتنامية، لعبة شوارع بمهارة بهلوانية.",mission:"كن مصنع بريكس البديل"}];
+const byId=id=>C.find(c=>c.id===id);
+/* ===== الأزمات والقرارات ===== */
+const ROUNDS=[
+{title:"الجولة الأولى — أزمة الغذاء",news:"أسعار القمح العالمية قفزت ٣٠٪ بعد موجة جفاف، ودول مستوردة بتتنافس على نفس الشحنات. وفدك لازم يتحرك النهارده.",
+opts:[
+{t:"صفقة قمح جماعية بعملات وطنية",d:"تتفاوض مع وفود مصدّرة على شراء مشترك والدفع بعملات وطنية بدل الدولار.",fx:{eco:-6,food:16,energy:0,trust:10},r:"الشحنات وصلت، والسعر نزل لأن الشراء الجماعي كسر احتكار الوسطاء. الدفع بالعملات الوطنية وفّر احتياطي الدولار."},
+{t:"دعم فوري للخبز من الاحتياطي",d:"تصرف من احتياطي وفدك لدعم سعر الغذاء محليًا فورًا.",fx:{eco:-14,food:10,energy:0,trust:4},r:"الشارع هدأ، بس الاحتياطي نزف. الحل السريع اشترى وقت وما حلّش المشكلة."},
+{t:"استثمار في زراعة شريك أفريقي",d:"تموّل زراعة قمح في دولة شريكة مقابل حصة من المحصول.",fx:{eco:-8,food:6,energy:2,trust:12},r:"المحصول لسه بعد موسم، بس بنيت شراكة غذائية طويلة الأجل وكسبت ثقة الشركاء."}]},
+{title:"الجولة الثانية — صدمة الطاقة",news:"أسعار الطاقة ولّعت، وفاتورة الاستيراد بتاكل ميزانية وفدك. الشركاء بيعرضوا حلول مختلفة.",
+opts:[
+{t:"عقد طاقة طويل الأجل بسعر ثابت",d:"تثبّت سعر الطاقة مع دولة منتجة في التجمع لخمس سنين.",fx:{eco:6,food:0,energy:16,trust:8},r:"الفاتورة استقرت والتخطيط بقى ممكن. الثبات أحيانًا أغلى من الرخص المؤقت."},
+{t:"مشروع طاقة شمسية مشترك",d:"تبني محطة شمسية بتمويل بنك التنمية الجديد وتقنية شريك آسيوي.",fx:{eco:-10,food:0,energy:12,trust:12},r:"الاستثمار تقيل في الأول، بس كل سنة جاية أرخص، وبقيت نموذج يُحتذى في القمة."},
+{t:"ترشيد قاسٍ ورفع أسعار محليًا",d:"تقلل الاستهلاك برفع الأسعار فورًا.",fx:{eco:10,food:-6,energy:8,trust:-14},r:"الأرقام اتحسنت والشارع غضب. الاقتصاد مش أرقام بس، الثقة رأس مال."}]},
+{title:"الجولة الثالثة — معركة المدفوعات",news:"قيود على المدفوعات الدولية عطّلت صفقات وفدك، والتجار بيشتكوا. قدامك هندسة مالية جديدة.",
+opts:[
+{t:"ربط أنظمة الدفع الوطنية",d:"تربط نظام دفع وفدك بأنظمة شركاء بريكس، تسوية فورية بعملات وطنية.",fx:{eco:14,food:4,energy:4,trust:12},r:"التجارة مشيت من غير وسيط، وتكلفة التسوية نزلت. دي هندسة المدفوعات اللي اتكلمت عنها قمة نيودلهي."},
+{t:"المطالبة بعملة موحدة فورًا",d:"تطرح عملة بريكس موحدة في القمة دلوقتي.",fx:{eco:-4,food:0,energy:0,trust:-8},r:"الاقتراح اترفض بهدوء: لا بنك مركزي مشترك ولا سياسة نقدية واحدة. الحماس سبق المؤسسات."},
+{t:"الاعتماد على الدولار كما هو",d:"تكمل بالنظام الحالي وتتحمل التكلفة والقيود.",fx:{eco:-8,food:0,energy:0,trust:-4},r:"الأمان الظاهري كلفك مرونة. الشركاء بدأوا يبنوا النظام الجديد من غيرك."}]},
+{title:"الجولة الرابعة — قمة الحسم",news:"القمة الختامية: إعلان مشترك من ١٤٠ فقرة على الطاولة، وكل وفد بيشدّ في اتجاه. صوتك هيفرق.",
+opts:[
+{t:"توافق بغموض بنّاء",d:"تقبل صياغات مرنة تجمع الكل من غير تسمية خصوم.",fx:{eco:6,food:4,energy:4,trust:16},r:"الإعلان عدّى بالإجماع في اليوم الأول. الغموض البنّاء كان تمن التوافق، زي نيودلهي بالظبط."},
+{t:"موقف صلب بشروطك كاملة",d:"تصر على كل بنودك حرفيًا وتهدد بالفيتو.",fx:{eco:-6,food:0,energy:0,trust:-16},r:"كسبت جولة خطابية وخسرت شركاء. في بريكس، الإجماع هو العملة الحقيقية."},
+{t:"صفقة جانبية مع وفدين",d:"تبني تحالف مصالح صغير يمرر أولوياتك داخل الإعلان.",fx:{eco:10,food:6,energy:6,trust:6},r:"أولوياتك دخلت الإعلان، والتحالف الصغير بقى نواة تعاون أكبر بعد القمة."}]}];
+const OFFERS=[
+{t:"عرض تجاري: تخفيض جمارك متبادل",d:"وفد شريك يعرض فتح أسواقه لمنتجاتك مقابل فتح سوقك لمنتجاته.",fx:{eco:12,food:4,energy:0,trust:8},r:"الصادرات زادت، والمنتج المحلي لقى سوقًا جديدًا."},
+{t:"عرض تمويل: قرض بنك التنمية الجديد",d:"تمويل مشروع بنية تحتية بشروط ميسرة وعملة محلية جزئيًا.",fx:{eco:10,food:0,energy:10,trust:6},r:"المشروع اتبنى من غير ضغط على احتياطي الدولار."},
+{t:"عرض ثقافي: تبادل شبابي وجامعي",d:"منح وتبادل طلابي وفرق ثقافية بين وفدك وشركاء.",fx:{eco:2,food:0,energy:0,trust:14},r:"الثقة اتبنت بين الأجيال، وده رأس مال بريكس الحقيقي."}];
+/* ===== المحافظات والمنتجات ===== */
+const GOVS=[
+{n:"جنوب سيناء",x:88,y:42,p:["أعشاب طبية سيناوية","تمور","حرف بدوية","زيت زيتون"]},
+{n:"القاهرة",x:62,y:26,p:["برمجيات وخدمات رقمية","ملابس جاهزة","منتجات غذائية مصنعة"]},
+{n:"الجيزة",x:58,y:28,p:["تمور","منتجات ألبان","حرف تراثية"]},
+{n:"الإسكندرية",x:52,y:10,p:["منتجات بحرية","منسوجات","خدمات لوجستية"]},
+{n:"المنوفية",x:56,y:18,p:["بطاطس","دواجن","منتجات غذائية"]},
+{n:"الغربية",x:54,y:15,p:["منسوجات المحلة","كتان","ملابس"]},
+{n:"الدقهلية",x:60,y:14,p:["أرز","أسمدة","منتجات غذائية"]},
+{n:"الشرقية",x:66,y:17,p:["موالح","دواجن","أثاث"]},
+{n:"البحيرة",x:50,y:15,p:["موالح","خضروات","زيتون"]},
+{n:"كفر الشيخ",x:55,y:11,p:["أسماك","أرز","سكر بنجر"]},
+{n:"دمياط",x:63,y:10,p:["أثاث","حلويات","منتجات ألبان"]},
+{n:"بورسعيد",x:68,y:11,p:["ملابس جاهزة","خدمات موانئ"]},
+{n:"الإسماعيلية",x:69,y:16,p:["مانجو","فراولة","خضروات"]},
+{n:"السويس",x:71,y:24,p:["خدمات لوجستية","بتروكيماويات"]},
+{n:"شمال سيناء",x:82,y:20,p:["زيتون","خوخ","أعشاب طبية"]},
+{n:"الفيوم",x:54,y:32,p:["عنب","زيتون","فخار"]},
+{n:"بني سويف",x:57,y:36,p:["أسمنت","نباتات عطرية","خضروات"]},
+{n:"المنيا",x:55,y:44,p:["عنب","بطاطس","عسل أسود"]},
+{n:"أسيوط",x:56,y:52,p:["رمان","موالح","أدوية"]},
+{n:"سوهاج",x:58,y:60,p:["بصل","قمح","منسوجات يدوية"]},
+{n:"قنا",x:62,y:68,p:["قصب سكر","ألومنيوم","تمور"]},
+{n:"الأقصر",x:63,y:74,p:["سياحة ثقافية","حرف تراثية","موز"]},
+{n:"أسوان",x:64,y:84,p:["تمور","كركديه","جرانيت"]},
+{n:"البحر الأحمر",x:78,y:56,p:["سياحة شاطئية","منتجات بحرية","فوسفات"]},
+{n:"الوادي الجديد",x:38,y:58,p:["تمور فاخرة","فوسفات","حرف واحات"]},
+{n:"مطروح",x:34,y:14,p:["زيتون","تين","أعشاب برية"]},
+{n:"القليوبية",x:60,y:21,p:["فراولة","منتجات بلاستيكية","دواجن"]}];
+const MARKETS=["الصين — أكبر سوق استهلاكي","الهند — سوق ضخم متنامٍ","روسيا — طلب على الغذاء","البرازيل — بوابة أمريكا اللاتينية","الإمارات — إعادة تصدير ولوجستيات","جنوب أفريقيا — بوابة أفريقيا","إندونيسيا — سوق آسيوي صاعد"];
+/* ===== اختبار قبلي/بعدي ===== */
+const QUIZ=[
+{q:"مصر انضمت لبريكس رسميًا إمتى؟",o:["٢٠١٠","يناير ٢٠٢٤","٢٠٢٦"],a:1},
+{q:"بريكس عندها عملة موحدة؟",o:["أيوه من ٢٠٢٣","لا، المعركة على ربط أنظمة الدفع والعملات الوطنية","هتطلع الشهر الجاي"],a:1},
+{q:"بنك التنمية الجديد مقره فين؟",o:["شنغهاي","نيويورك","القاهرة"],a:0},
+{q:"أكبر مصدر دولار لمصر؟",o:["قناة السويس","تحويلات المصريين بالخارج","السياحة"],a:1},
+{q:"وضع السعودية في بريكس؟",o:["عضو مؤسس","مدعوة والعضوية غير محسومة","انسحبت رسميًا"],a:1},
+{q:"قمة بريكس ٢٠٢٦ كانت فين؟",o:["ريو دي جانيرو","نيودلهي","قازان"],a:1},
+{q:"شعار قمة نيودلهي أوائل كلماته بترسم إيه؟",o:["BRICS","INDIA","PEACE"],a:0},
+{q:"عدد مراكز الشباب في مصر تقريبًا؟",o:["٥٠٠","٤٥٩١","٢٠ ألف"],a:1},
+{q:"تجارة مصر مع بريكس ٢٠٢٥؟",o:["٥ مليارات","٥٣٫٥ مليار دولار","٢٠٠ مليار"],a:1},
+{q:"الشركاء في بريكس عندهم فيتو؟",o:["أيوه","لا، الفيتو للأعضاء والإجماع قاعدة القرار","حسب المزاج"],a:1}];
+/* ===== الحالة ===== */
+const DEF={name:"",gov:"جنوب سيناء",del:null,meters:{eco:55,food:55,energy:55,trust:55},round:0,offers:0,score:0,done:{},culture:{},pitch:null,opps:[],quizPre:null,quizPost:null,session:"",badges:[]};
+let S=JSON.parse(localStorage.getItem("bricsCaravan")||"null")||structuredClone(DEF);
+const save=()=>localStorage.setItem("bricsCaravan",JSON.stringify(S));
+const addScore=n=>{S.score+=n;$("#scoreChip").innerHTML="النقاط <b>"+fmt(S.score)+"</b>";save()};
+let soundOn=true,AC=null;
+function beep(f=660,d=.12){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+$("#soundBtn").onclick=()=>{soundOn=!soundOn;$("#soundBtn").style.opacity=soundOn?1:.4;if(soundOn)beep()};
+let toastT;function toast(m){const t=$("#toast");t.innerHTML=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),3400)}
+/* نجوم الخلفية */
+(()=>{const c=$("#stars"),x=c.getContext("2d");let W,H,pts=[];function rs(){W=c.width=innerWidth;H=c.height=innerHeight;pts=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.4,s:Math.random()*.25+.05}))}rs();addEventListener("resize",rs);(function loop(){x.clearRect(0,0,W,H);x.fillStyle="#e8b93e";pts.forEach(p=>{x.globalAlpha=.25+Math.abs(Math.sin(Date.now()/900+p.x))*.5;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();p.y-=p.s;if(p.y<0)p.y=H});requestAnimationFrame(loop)})()})();
+/* ===== التنقل ===== */
+const ICONS={
+home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 3l9 8M5 10v10h14V10"/></svg>',
+del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5M16 5a3.5 3.5 0 0 1 0 6.6M18.5 15.3c1.6.7 2.7 2.2 3.1 4.7"/></svg>',
+neg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h13M8 12l3.5-3.5M8 12l3.5 3.5M16 5H3M16 19H3"/></svg>',
+cul:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18M3.5 9h17M3.5 15h17"/></svg>',
+prod:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h16l-1.5 12h-13zM8 8a4 4 0 0 1 8 0"/></svg>',
+map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+train:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>'};
+const SCENES=[["home","القافلة"],["del","الوفود"],["neg","التفاوض"],["cul","الثقافة"],["prod","المنتج"],["map","الخريطة"],["train","المدرب"]];
+let cur="home";
+function go(id){cur=id;document.querySelectorAll(".scene").forEach(s=>s.classList.toggle("on",s.id==="sc-"+id));
+document.querySelectorAll(".dockbtn").forEach(b=>b.classList.toggle("on",b.dataset.id===id));
+scrollTo({top:0,behavior:"smooth"});beep(520,.07);render()}
+$("#dockin").innerHTML=SCENES.map(([id,n])=>`<button class="dockbtn" data-id="${id}" onclick="go('${id}')">${ICONS[id]}${n}</button>`).join("");
+function metersHTML(){const L={eco:"الاقتصاد",food:"الغذاء",energy:"الطاقة",trust:"الثقة"};
+return `<div class="meters">${Object.keys(L).map(k=>{const v=Math.max(0,Math.min(100,S.meters[k]));return `<div class="meterbox"><div class="row"><span>${L[k]}</span><span>${fmt(v)}</span></div><div class="meter"><i class="${v<35?"low":v>72?"high":""}" style="width:${v}%"></i></div></div>`}).join("")}</div>`}
+function applyFx(fx){for(const k in fx)S.meters[k]=Math.max(0,Math.min(100,S.meters[k]+fx[k]));save()}
+function fxHTML(fx){const L={eco:"اقتصاد",food:"غذاء",energy:"طاقة",trust:"ثقة"};
+return Object.entries(fx).filter(([,v])=>v).map(([k,v])=>`<span class="${v>0?"up":"dn"}">${L[k]} ${v>0?"+":""}${fmt(v)}</span>`).join(" · ")}
+/* ===== المشاهد ===== */
+function worldSVG(){const pts=[[180,120],[300,90],[430,110],[560,80],[660,140],[240,210],[480,200],[610,240],[380,270],[520,320],[300,330]];
+return `<svg class="world" viewBox="0 0 760 400"><defs><radialGradient id="wg" cx="50%" cy="45%"><stop offset="0%" stop-color="#1d2438"/><stop offset="100%" stop-color="#0b0d12"/></radialGradient></defs>
+<ellipse cx="380" cy="200" rx="350" ry="180" fill="url(#wg)" stroke="#2a3042"/>
+${pts.map((p,i)=>pts.slice(i+1).filter((_,j)=>j%3===0).map(q=>`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#e8b93e" stroke-opacity=".16"/>`).join("")).join("")}
+${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i===4?9:6}" fill="#e8b93e"><animate attributeName="r" values="${i===4?9:6};${i===4?13:9};${i===4?9:6}" dur="2.6s" begin="${i*.25}s" repeatCount="indefinite"/></circle>`).join("")}
+<text x="660" y="118" fill="#f6f0dd" font-size="17" font-weight="900" font-family="Cairo" text-anchor="middle">مصر</text></svg>`}
+function gateHTML(id,num,icon,title,desc){return `<button class="gate ${S.done[id]?"finished":""}" onclick="go('${id}')"><span class="num">${num}</span>${ICONS[icon]}<h3>${title}</h3><p>${desc}</p><span class="done">✓ اكتملت</span></button>`}
+function scHome(){const d=S.del?byId(S.del):null;
+return `<div class="hero"><span class="pill">دوري المحافظات لمحاكاة بريكس</span>
+<h1>قافلة <b>شفرة البريكس</b></h1>
+<p>مش محاضرة عن بريكس. إنت الوفد، وإنت المفاوض، ومنتج محافظتك هو تذكرتك لأسواق نص العالم.</p>
+${worldSVG()}
+<div>${d?`<span class="pill grn">وفدك: ${d.f} ${d.n}</span>`:`<span class="pill">لسه ما اخترتش وفدك</span>`}
+<span class="pill">محافظتك: ${S.gov}</span><span class="pill">نقاطك: ${fmt(S.score)}</span></div></div>
+<div class="ticker"><span>عاجل من القافلة: ١٢ محطة في ٦ محافظات · ٨٠٠ مشارك في الموسم التجريبي · تجارة مصر مع بريكس ٥٣٫٥ مليار دولار في ٢٠٢٥ · ٤٥٩١ مركز شباب في انتظار القافلة · إعلان شباب مصر لبريكس في القمة الختامية</span></div>
+<div class="gates">
+${gateHTML("del","١","del","بوابة الوفود","اختار دولتك واستلم ملفها ومهمتك السرية")}
+${gateHTML("neg","٢","neg","قاعة التفاوض والأزمات","٤ جولات: غذاء وطاقة ومدفوعات وقمة حسم")}
+${gateHTML("cul","٣","cul","محطة الثقافة الشعبية","علّم وتعلّم ألعاب دول بريكس في ٥ دقائق")}
+${gateHTML("prod","٤","prod","تحدي المنتج المحلي","ابنِ عرض تصدير لمنتج محافظتك")}
+${gateHTML("map","٥","map","خريطة فرص بريكس","فرص المحافظات على خريطة مصر")}
+${gateHTML("train","٦","train","غرفة المدرب","جلسة، مؤقّت، واختبار قبلي وبعدي")}
+</div>
+<div class="card"><h2>إزاي <b>تلعب؟</b></h2><p class="lead">كل قرار بلمستين: دوس على الاختيار تشوف أثره، ودوس تأكيد يتنفذ قدامك. مفيش إجابة واحدة صح، فيه عواقب. خلّص المحطات الخمس واجمع شاراتك لحد إعلان شباب مصر لبريكس.</p>
+<div class="btnrow"><button class="btn gold" onclick="go('${S.del?"neg":"del"}')">${S.del?"كمّل من قاعة التفاوض":"ابدأ باختيار وفدك"}</button>
+<button class="btn ghost" onclick="resetAll()">ابدأ من الصفر</button></div></div>`}
+function resetAll(){if(confirm("تصفّر كل تقدمك وتبدأ قافلة جديدة؟")){S=structuredClone(DEF);save();syncHeader();render();toast("قافلة جديدة جاهزة يا بطل")}}
+function scDel(){const d=S.del?byId(S.del):null;
+let h=`<div class="card"><h2>بوابة <b>الوفود</b></h2><p class="lead">٢١ وفدًا: ١١ عضوًا معلنًا و١٠ شركاء، والمقعد السعودي لسه غير محسوم زي ما هو في الحقيقة. اختار وفدك، وكل رقم في ملفه من البنك الدولي بسنة الرقم.</p>
+<label>اسمك أو اسم فريقك</label><input id="pname" value="${S.name}" placeholder="مثال: فريق مركز شباب الطور">
+<label>محافظتك</label><select id="pgov">${GOVS.map(g=>`<option ${g.n===S.gov?"selected":""}>${g.n}</option>`).join("")}</select>
+<div class="grid">${C.map(c=>`<button class="seat ${S.del===c.id?"sel":""}" onclick="pickDel('${c.id}')"><div class="flag">${c.f}</div><div class="name">${c.n}</div><div class="tag ${c.t.includes("مدعوة")?"inv":""}">${c.t}</div></button>`).join("")}</div></div>`;
+if(d){const w=WB[d.id];
+h+=`<div class="card"><div class="bigflag">${d.f}</div><h2 class="center">ملف وفد <b>${d.n}</b></h2>
+<div class="kv">
+<div><div class="k">الناتج المحلي</div><div class="v">${fmt(Math.round(w[0]))} مليار $</div><div class="y">البنك الدولي ${fmt(w[1])}</div></div>
+<div><div class="k">السكان</div><div class="v">${fmt(w[2])} مليون</div><div class="y">البنك الدولي ٢٠٢٥</div></div>
+<div><div class="k">التضخم</div><div class="v">${w[3]==null?"غير متاح":fmt(w[3])+"٪"}</div><div class="y">البنك الدولي ٢٠٢٥</div></div>
+<div><div class="k">يبيع للعالم</div><div class="v" style="font-size:16px">${d.sell}</div></div>
+<div><div class="k">يشتري من العالم</div><div class="v" style="font-size:16px">${d.buy}</div></div>
+<div><div class="k">لعبتها الشعبية</div><div class="v" style="font-size:16px">${d.game}</div></div></div>
+<div class="news"><b>مهمتك السرية:</b> ${d.mission}</div>
+<button class="btn gold" onclick="go('neg')">ادخل قاعة التفاوض</button></div>`}
+return h}
+function pickDel(id){S.del=id;S.name=$("#pname")?.value||S.name;S.gov=$("#pgov")?.value||S.gov;S.done.del=true;save();syncHeader();beep(880);render();toast("استلمت ملف وفد "+byId(id).n+" "+byId(id).f)}
+let selOpt=null;
+function scNeg(){if(!S.del)return needDel();
+const d=byId(S.del);let h=`<div class="card"><h2>قاعة <b>التفاوض والأزمات</b></h2>
+<p class="lead">وفد ${d.f} ${d.n} على الطاولة. مؤشراتك بتتحرك مع كل قرار، والثقة عملة ما بتتطبعش.</p>${metersHTML()}`;
+if(S.round<ROUNDS.length){const r=ROUNDS[S.round];
+h+=`<span class="pill">${r.title}</span><div class="news"><b>عاجل:</b> ${r.news}</div>
+${r.opts.map((o,i)=>`<button class="decision ${selOpt===i?"sel":""}" onclick="selOpt=${i};beep(600);render()"><b>${o.t}</b><small>${o.d}</small><span class="fx">${fxHTML(o.fx)}</span></button>`).join("")}
+<button class="btn gold" ${selOpt==null?"disabled style=opacity:.45":""} onclick="confirmRound()">${selOpt==null?"اختار قرارك الأول":"أكّد القرار ونفّذه"}</button>`}
+else if(S.offers<OFFERS.length){const o=OFFERS[S.offers];
+h+=`<span class="pill">عروض على الطاولة ${fmt(S.offers+1)} من ${fmt(OFFERS.length)}</span>
+<div class="news"><b>${o.t}</b><br>${o.d}</div>
+<div class="btnrow"><button class="btn gold" onclick="answerOffer(true)">اقبل العرض</button>
+<button class="btn ghost" onclick="answerOffer(false)">ارفض بأدب دبلوماسي</button></div>
+<p class="mut">قبول العرض: ${fxHTML(o.fx)}</p>`}
+else{const avg=Math.round(Object.values(S.meters).reduce((a,b)=>a+b,0)/4);
+h+=`<div class="center"><div class="score">${fmt(avg)}</div><p class="mut">متوسط مؤشرات وفدك بعد القمة</p>
+<span class="pill grn">${avg>=70?"وفد صانع توافق":avg>=55?"وفد مفاوض صلب":"وفد اتعلم بالطريقة الصعبة"}</span>
+<p class="lead" style="margin-top:14px">الإعلان اتكتب، والشفرة اتفكت بالتوافق. كمّل لمحطة الثقافة الشعبية.</p>
+<button class="btn gold" onclick="go('cul')">محطة الثقافة الشعبية</button></div>`}
+return h+"</div>"}
+function needDel(){return `<div class="card center"><h2>لسه <b>من غير وفد</b></h2><p class="lead">اختار دولتك الأول من بوابة الوفود، وبعدها الطاولة تستناك.</p><button class="btn gold" onclick="go('del')">بوابة الوفود</button></div>`}
+function confirmRound(){const r=ROUNDS[S.round],o=r.opts[selOpt];applyFx(o.fx);S.round++;selOpt=null;
+addScore(100);beep(880,.18);if(S.round>=ROUNDS.length)S.done.neg=true;save();render();toast(o.r)}
+function answerOffer(yes){const o=OFFERS[S.offers];if(yes){applyFx(o.fx);addScore(60);toast(o.r)}else{applyFx({trust:-3});toast("رفضت بأدب، والباب فضل مفتوح. الثقة نقصت حاجة بسيطة.")}
+S.offers++;if(S.offers>=OFFERS.length)S.done.neg=true;save();beep(yes?880:440);render()}
+let culSel=null,culMsg="";
+function scCul(){const pool=C.filter(c=>["BRA","CHN","RUS","IND","ZAF","EGY","KAZ","THA"].includes(c.id));
+const doneN=Object.keys(S.culture).length;
+let h=`<div class="card"><h2>محطة <b>الثقافة الشعبية</b></h2>
+<p class="lead">على نموذج ألعاب بريكس التراثية في أحمد آباد: كل وفد يعلّم الباقين لعبته في ٥ دقائق، من غير منافسة. طابِق كل لعبة بدولتها واجمع ${fmt(pool.length)} بطاقات ثقافة. جمعت ${fmt(doneN)}.</p>
+<div class="progress"><i style="width:${doneN/pool.length*100}%"></i></div>`;
+pool.forEach(c=>{const got=S.culture[c.id];
+h+=`<div class="opp"><b>${c.game}</b> ${got?"— "+c.f+" "+c.n+" ✓":""}<p class="mut" style="margin:6px 0">${c.gameD}</p>
+${got?"":`<div class="btnrow">${pool.map(x=>`<button class="btn ghost small" style="flex:0 1 auto" onclick="guessCulture('${c.id}','${x.id}')">${x.f} ${x.n}</button>`).join("")}</div>`}</div>`});
+if(culMsg)h+=`<div class="news">${culMsg}</div>`;
+if(doneN>=pool.length){S.done.cul=true;save();h+=`<button class="btn gold" onclick="go('prod')">تحدي المنتج المحلي</button>`}
+return h+"</div>"}
+function guessCulture(gameId,guessId){if(gameId===guessId){S.culture[gameId]=true;addScore(40);culMsg="صح يا بطل! "+byId(gameId).game+" من "+byId(gameId).n+" "+byId(gameId).f+" — بطاقة ثقافة جديدة في جيبك.";beep(880,.15)}
+else{culMsg="مش دي. فكّر في أصل اللعبة وروحها، وجرّب تاني.";beep(330,.15)}save();render()}
+function scProd(){const g=GOVS.find(x=>x.n===S.gov)||GOVS[0];
+let h=`<div class="card"><h2>تحدي <b>المنتج المحلي</b></h2>
+<p class="lead">كل فريق يختار منتجًا من محافظته ويبني عرض تصدير من دقيقتين لدولة بريكس: منتج وسوق وسعر وسبب. أفضل العروض تدخل خريطة فرص بريكس للمحافظات.</p>
+<label>المحافظة</label><select id="cgov" onchange="S.gov=this.value;save();render()">${GOVS.map(x=>`<option ${x.n===S.gov?"selected":""}>${x.n}</option>`).join("")}</select>
+<label>منتج محافظتك</label><select id="cprod">${g.p.map(p=>`<option>${p}</option>`).join("")}<option>منتج آخر أكتبه بنفسي</option></select>
+<input id="cprodCustom" placeholder="لو اخترت منتج آخر، اكتبه هنا">
+<label>السوق المستهدف في بريكس</label><select id="cmarket">${MARKETS.map(m=>`<option>${m}</option>`).join("")}</select>
+<label>سعر الوحدة بالدولار</label><input id="cprice" type="number" min="0" step="0.5" placeholder="مثال: ٤٫٥">
+<label>ليه السوق ده هيشتري منتجك؟ جملة واحدة قوية</label>
+<textarea id="cwhy" rows="3" placeholder="مثال: أعشاب سيناوية نادرة بجودة علاجية، والسوق الصيني بيدفع في الطبيعي الأصيل"></textarea>
+<label>ميزتك التنافسية</label><select id="cedge"><option>جودة نادرة ما تتقلدش</option><option>سعر منافس</option><option>قصة تراثية أصيلة</option><option>قرب لوجستي وسرعة شحن</option><option>إنتاج عضوي نظيف</option></select>
+<button class="btn gold" onclick="submitPitch()">قدّم عرض التصدير</button></div>`;
+if(S.pitch){const p=S.pitch;
+h+=`<div class="card center"><div class="score">${fmt(p.score)}</div><p class="mut">درجة عرضك من ١٠٠</p>
+<span class="pill ${p.score>=70?"grn":""}">${p.score>=85?"عرض يدخل خريطة الفرص فورًا":p.score>=70?"عرض قوي، جاهز للتحكيم":"عرض بداية، قوّي السبب والسعر"}</span>
+<p class="lead" style="margin-top:12px"><b>${p.prod}</b> من ${p.gov} إلى ${p.market} بسعر ${fmt(p.price)} دولار.<br>${p.why}</p>
+<button class="btn gold" onclick="go('map')">شوفه على خريطة الفرص</button></div>`}
+return h}
+function submitPitch(){const prod=$("#cprodCustom").value.trim()||$("#cprod").value;
+const price=parseFloat($("#cprice").value)||0,why=$("#cwhy").value.trim();
+let score=30;if(price>0)score+=20;if(why.length>=30)score+=25;else if(why.length>=12)score+=12;
+if($("#cedge").value.includes("نادرة")||$("#cedge").value.includes("عضوي"))score+=15;else score+=8;
+if(prod&&!prod.includes("آخر"))score+=10;score=Math.min(100,score);
+S.pitch={gov:S.gov,prod,market:$("#cmarket").value,price,why,score};
+S.opps=S.opps.filter(o=>!(o.gov===S.gov&&o.prod===prod));S.opps.push(S.pitch);
+S.done.prod=true;addScore(score);save();beep(990,.2);render();
+toast("عرضك اتسجل ودخل خريطة فرص بريكس للمحافظات")}
+function scMap(){const byGov={};S.opps.forEach(o=>{(byGov[o.gov]=byGov[o.gov]||[]).push(o)});
+let h=`<div class="card"><h2>خريطة <b>فرص بريكس للمحافظات</b></h2>
+<p class="lead">كل محافظة بمنتجها، وكل منتج بسوقه في بريكس. الدبابيس الذهبية محافظات دخلت الخريطة بعروض حقيقية من اللاعبين.</p>
+<div class="mapwrap"><svg viewBox="0 0 100 100" style="width:100%;display:block">
+<path d="M28 8 L72 8 L78 22 L84 34 L80 52 L72 78 L66 94 L40 94 L30 66 L24 34 Z" fill="#131a2a" stroke="#2a3042" stroke-width=".7"/>
+<path d="M60 10 Q58 30 57 48 Q58 70 62 92" fill="none" stroke="#2e6b8f" stroke-width="1.6" stroke-linecap="round"/>
+<text x="50" y="52" fill="#5b6478" font-size="4.4" font-weight="900" font-family="Cairo" text-anchor="middle">مصر</text></svg>
+${GOVS.map(g=>{const n=(byGov[g.n]||[]).length;return `<button class="pin ${n?"":"empty"}" style="right:${100-g.x}%;top:${g.y}%" title="${g.n}" onclick="toast('${g.n}: ${n?fmt(n)+" فرصة مسجلة":"لسه ما دخلتش الخريطة، كن أول فريق"}')">${n||"·"}</button>`}).join("")}
+</div>
+<p class="mut">محافظات على الخريطة: ${fmt(Object.keys(byGov).length)} من ${fmt(GOVS.length)} · فرص مسجلة: ${fmt(S.opps.length)}</p></div>
+<div class="card"><h2>الفرص <b>المسجلة</b></h2>
+${S.opps.length?S.opps.map(o=>`<div class="opp"><b>${o.prod}</b> — ${o.gov}<br><span class="mut">إلى ${o.market} · ${fmt(o.price)} دولار · درجة العرض ${fmt(o.score)}</span><br>${o.why}</div>`).join(""):`<p class="lead">لسه مفيش فرص. روح تحدي المنتج المحلي وكن أول دبوس ذهبي على الخريطة.</p><button class="btn gold" onclick="go('prod')">تحدي المنتج المحلي</button>`}
+</div>${finalCard()}`;
+return h}
+function finalCard(){const doneN=Object.keys(S.done).filter(k=>S.done[k]).length;
+if(doneN<4)return "";
+const avg=Math.round(Object.values(S.meters).reduce((a,b)=>a+b,0)/4);
+return `<div class="card center"><span class="pill grn">القمة الختامية</span>
+<h2 style="margin-top:10px">إعلان <b>شباب مصر لبريكس</b></h2>
+<p class="lead">نحن شباب ${S.gov}${S.name?"، فريق "+S.name:""}، لعبنا وتفاوضنا وتعلمنا ثقافات شركائنا، ونعلن أن منتج محافظتنا يستحق مكانه في أسواق بريكس، وأن الشفرة لا تُفك إلا بالتوافق.</p>
+<div class="kv"><div><div class="k">نقاط القافلة</div><div class="v">${fmt(S.score)}</div></div>
+<div><div class="k">متوسط مؤشرات الوفد</div><div class="v">${fmt(avg)}</div></div>
+<div><div class="k">محطات مكتملة</div><div class="v">${fmt(doneN)} / ٥</div></div></div>
+<button class="btn gold" onclick="shareResult()">شارك نتيجتك</button></div>`}
+function shareResult(){const t="قافلة شفرة البريكس: جمعت "+S.score+" نقطة، وفدي "+(S.del?byId(S.del).n:"—")+"، ومنتج محافظتي "+S.gov+" دخل خريطة فرص بريكس.";
+if(navigator.share)navigator.share({title:"قافلة شفرة البريكس",text:t});else{navigator.clipboard?.writeText(t);toast("نتيجتك اتنسخت، الصقها في أي مكان")}}
+let quizMode=null,quizIdx=0,quizAns=[];
+function scTrain(){let h=`<div class="card"><h2>غرفة <b>المدرب</b></h2>
+<p class="lead">للمدرب اللي بيدير المحطة: كود جلسة للفريق، مؤقّت محطة، واختبار قبلي وبعدي من ١٠ أسئلة لقياس التعلم، هدفنا رفع المتوسط ٤٠٪.</p>
+<div class="kv"><div><div class="k">كود الجلسة</div><div class="v" style="direction:ltr">${S.session||"— — — —"}</div></div>
+<div><div class="k">الاختبار القبلي</div><div class="v">${S.quizPre==null?"لسه":fmt(S.quizPre)+" / ١٠"}</div></div>
+<div><div class="k">الاختبار البعدي</div><div class="v">${S.quizPost==null?"لسه":fmt(S.quizPost)+" / ١٠"}</div></div></div>
+${S.quizPre!=null&&S.quizPost!=null?`<div class="news"><b>نمو التعلم:</b> من ${fmt(S.quizPre)} إلى ${fmt(S.quizPost)} (${S.quizPre?fmt(Math.round((S.quizPost-S.quizPre)/S.quizPre*100)):"—"}٪)</div>`:""}
+<div class="btnrow"><button class="btn gold" onclick="newSession()">كود جلسة جديد</button>
+<button class="btn ghost" onclick="startQuiz('pre')">اختبار قبلي</button>
+<button class="btn ghost" onclick="startQuiz('post')">اختبار بعدي</button></div>
+<div class="btnrow" style="margin-top:10px"><button class="btn ghost" onclick="startTimer(5)">مؤقّت ثقافة ٥ دقائق</button>
+<button class="btn ghost" onclick="startTimer(2)">مؤقّت عرض دقيقتين</button>
+<button class="btn ghost" onclick="startTimer(15)">مؤقّت جولة ١٥ دقيقة</button></div>
+<div class="center" id="timerBox" style="font-size:52px;font-weight:900;color:var(--gold);margin-top:12px"></div></div>`;
+if(quizMode){const q=QUIZ[quizIdx];
+h+=`<div class="card"><span class="pill">${quizMode==="pre"?"قبلي":"بعدي"} · سؤال ${fmt(quizIdx+1)} من ${fmt(QUIZ.length)}</span>
+<div class="progress"><i style="width:${quizIdx/QUIZ.length*100}%"></i></div>
+<h2 style="font-size:21px">${q.q}</h2>
+${q.o.map((o,i)=>`<button class="decision" onclick="answerQuiz(${i})"><b>${o}</b></button>`).join("")}</div>`}
+h+=`<div class="card"><h2>دليل <b>تشغيل المحطة</b></h2>
+<table><tr><th>الخطوة</th><th>الوقت</th><th>الأداة</th></tr>
+<tr><td>توزيع الوفود وملفات الدول</td><td>٣٠ دقيقة</td><td>بوابة الوفود</td></tr>
+<tr><td>جولات التفاوض والأزمات</td><td>٩٠ دقيقة</td><td>قاعة التفاوض</td></tr>
+<tr><td>محطة الثقافة الشعبية</td><td>٤٥ دقيقة</td><td>بطاقات الثقافة</td></tr>
+<tr><td>تحدي المنتج المحلي</td><td>٦٠ دقيقة</td><td>عروض التصدير</td></tr>
+<tr><td>القمة والإعلان الختامي</td><td>١٥ دقيقة</td><td>خريطة الفرص</td></tr></table>
+<p class="mut">اللعبة بتشتغل من جهاز المدرب الواحد وبتحفظ التقدم على الجهاز، فتنفع في مراكز الشباب حتى لو النت ضعيف بعد أول تحميل.</p></div>`;
+return h}
+function newSession(){S.session=Array.from({length:4},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*31)]).join("");save();beep(880);render();toast("كود الجلسة: "+S.session)}
+function startQuiz(m){quizMode=m;quizIdx=0;quizAns=[];render()}
+function answerQuiz(i){quizAns.push(i===QUIZ[quizIdx].a?1:0);quizIdx++;beep(660,.07);
+if(quizIdx>=QUIZ.length){const sc=quizAns.reduce((a,b)=>a+b,0);
+if(quizMode==="pre")S.quizPre=sc;else S.quizPost=sc;addScore(sc*10);quizMode=null;save();toast("خلصت الاختبار: "+sc+" من ١٠")}render()}
+let timerInt=null;
+function startTimer(min){clearInterval(timerInt);let s=min*60;const box=()=>$("#timerBox");
+const tick=()=>{const b=box();if(!b){clearInterval(timerInt);return}
+b.textContent=fmt(Math.floor(s/60))+":"+String(s%60).padStart(2,"0").replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+if(s<=0){clearInterval(timerInt);beep(990,.4);toast("الوقت خلص يا بطل")}s--};tick();timerInt=setInterval(tick,1000)}
+/* ===== العرض ===== */
+const RENDER={home:scHome,del:scDel,neg:scNeg,cul:scCul,prod:scProd,map:scMap,train:scTrain};
+function render(){$("#app").innerHTML=SCENES.map(([id])=>`<section class="scene ${id===cur?"on":""}" id="sc-${id}">${id===cur?RENDER[id]():""}</section>`).join("")}
+function syncHeader(){$("#scoreChip").innerHTML="النقاط <b>"+fmt(S.score)+"</b>";
+$("#delChip").textContent=S.del?byId(S.del).f+" "+byId(S.del).n:"من غير وفد"}
+syncHeader();render();
+document.querySelector('.dockbtn[data-id="home"]').classList.add("on");
+</script></body></html>
