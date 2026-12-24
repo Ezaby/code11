@@ -979,7 +979,7 @@ render=function(){_render();if(cur==="sim"&&sim&&CHAINS[sim.cat][sim.stage]&&CHA
 render();
 </script>
 <script>
-/* Ten Ten v12 — CODE 7 pattern: full scene, stickers, avatar reaction */
+/* Ten Ten v13 — mobile layout fix: fitted title, small hotspots, bubble on top */
 /* Ten Ten v11 — REAL interactive scenes (Mohamed 2026-12-24: «فين التفاعل دي صورة بتتهز»)
    Canvas stage engine on CODE 7 CPR level and above:
    - Production sim: character cutout from the generated scene, articulated at the
@@ -1035,6 +1035,11 @@ function ttStage(canvas,scene){
   text(txt,x,y,size,col,align,weight){ctx.save();ctx.direction="rtl";ctx.textAlign=align||"center";
    ctx.font=(weight||900)+" "+size+"px Cairo,sans-serif";ctx.fillStyle=col||"#fff";
    ctx.shadowColor="rgba(0,0,0,.65)";ctx.shadowBlur=6;ctx.fillText(txt,x,y);ctx.restore()},
+  fit(txt,x,y,maxW,size,col,weight){ctx.save();ctx.direction="rtl";ctx.textAlign="center";
+   let sz=size;ctx.font=(weight||900)+" "+sz+"px Cairo,sans-serif";
+   while(ctx.measureText(txt).width>maxW&&sz>9){sz-=1;ctx.font=(weight||900)+" "+sz+"px Cairo,sans-serif"}
+   ctx.fillStyle=col||"#fff";ctx.shadowColor="rgba(0,0,0,.65)";ctx.shadowBlur=6;
+   ctx.fillText(txt,x,y);ctx.restore();return sz},
   wrap(txt,x,y,maxW,size,col,lh,align){ctx.save();ctx.direction="rtl";ctx.textAlign=align||"center";
    ctx.font="800 "+size+"px Cairo,sans-serif";ctx.fillStyle=col||"#fff";
    ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=5;
@@ -1642,7 +1647,7 @@ function ttMountNeg11(){
   :r?r[2]:[];
  const total=rounds.length+1, curN=isFinal?total:isOffer?rounds.length+1:S.round+1;
  const order=choices.map((_,i)=>i).sort(()=>Math.random()-.5);
- const slots=[{r:"5%",t:"44%"},{l:"6%",t:"55%"},{r:"16%",b:"15%"},{l:"10%",b:"15%"}];
+ const slots=[{r:"5%",t:"40%"},{l:"5%",t:"52%"},{r:"12%",t:"64%"},{l:"10%",t:"64%"}];
  let sel=-1,done=false;
  const netOf=i=>Object.values(choices[i][1]).reduce((x,y)=>x+y,0);
  const fxWords=fx=>{const L={eco:"الاقتصاد",food:"الغذاء",energy:"الطاقة",trust:"الثقة"};
@@ -1727,17 +1732,17 @@ function ttMountFile11(){
  const bg=tt11Img(TT_REGION[d.id]||"reg-asia");
  const gdp=w[0]>=1000?(w[0]/1000).toFixed(1)+" تريليون $":w[0]+" مليار $";
  const spots=[
-  {k:"past",icon:"storm",x:.13,y:.36,mood:"sad",txt:"تحدٍّ حدث فعلًا: "+sc.past[0]+" ("+sc.past[1]+")"},
-  {k:"future",icon:"telescope",x:.13,y:.55,mood:"lean",txt:"اللي جاي: "+sc.future[0]+" ("+sc.future[1]+")"},
-  {k:"opp",icon:"gem",x:.13,y:.74,mood:"celebrate",txt:"فرصتنا: "+sc.opp[0]+" ("+sc.opp[1]+")"},
-  {k:"goal",icon:"compass",x:.87,y:.36,mood:"nod",txt:"هدفنا السياسي: "+p.goal},
-  {k:"ally",icon:"hands",x:.87,y:.55,mood:"nod",txt:"أهم علاقة: "+p.ally+" · والتوتر: "+p.ten},
-  {k:"red",icon:"shield",x:.87,y:.74,mood:"shake",txt:"خطنا الأحمر: "+sc.red},
-  {k:"mission",icon:"envelope",x:.5,y:.335,mood:"lean",
+  {k:"past",icon:"storm",x:.105,y:.50,mood:"sad",txt:"تحدٍّ حدث فعلًا: "+sc.past[0]+" ("+sc.past[1]+")"},
+  {k:"future",icon:"telescope",x:.105,y:.66,mood:"lean",txt:"اللي جاي: "+sc.future[0]+" ("+sc.future[1]+")"},
+  {k:"opp",icon:"gem",x:.105,y:.82,mood:"celebrate",txt:"فرصتنا: "+sc.opp[0]+" ("+sc.opp[1]+")"},
+  {k:"goal",icon:"compass",x:.895,y:.50,mood:"nod",txt:"هدفنا السياسي: "+p.goal},
+  {k:"ally",icon:"hands",x:.895,y:.66,mood:"nod",txt:"أهم علاقة: "+p.ally+" · والتوتر: "+p.ten},
+  {k:"red",icon:"shield",x:.895,y:.82,mood:"shake",txt:"خطنا الأحمر: "+sc.red},
+  {k:"mission",icon:"envelope",x:.5,y:.47,mood:"lean",
    txt:"مهمتك السرية: "+d.mission+" · نبيع "+d.sell+" ونشتري "+d.buy}];
  const G={mood:"nod",speech:a.gr,found:{},active:null,bounce:{}};
  ttStage(canvas,{
-  down(p,S){const spot=spots.find(s2=>Math.hypot(p.x-s2.x*S.W(),p.y-s2.y*S.H())<52);
+  down(p,S){const spot=spots.find(s2=>Math.hypot(p.x-s2.x*S.W(),p.y-s2.y*S.H())<Math.max(36,S.W()*.11));
    if(!spot){ /* tap the avatar: economy in one sentence */
     if(Math.hypot(p.x-S.W()*.5,p.y-S.H()*.62)<110){
      G.mood="nod";G.speech="ناتجنا "+gdp+" وسكاننا "+w[2]+" مليون"+(w[3]!=null?" والتضخم "+w[3]+"٪":"")+". دوس على الحاجات اللي بتنبض حواليا.";
@@ -1750,31 +1755,39 @@ function ttMountFile11(){
    const gr=ctx.createLinearGradient(0,H*.5,0,H);
    gr.addColorStop(0,"rgba(6,10,20,0)");gr.addColorStop(1,"rgba(6,10,20,.66)");
    ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
-   S.text(a.n+" · "+d.f+" "+d.n,W/2,H*.05,29,"#f6d47c");
-   S.text(a.tr+" — "+d.t,W/2,H*.05+32,15.5,"#fff");
-   /* discovery pips */
+   /* v13 layout zones: fitted title / pips / speech bubble / side hotspots.
+      Nothing overlaps: title shrinks to fit, hotspots are small side columns
+      below the bubble, mission sits under the bubble, bubble drawn LAST. */
+   const R=Math.max(19,Math.min(25,W*.066));
+   S.fit(a.n+" \u00b7 "+d.f+" "+d.n,W/2,34,W-26,27,"#f6d47c");
+   S.fit(a.tr+" \u2014 "+d.t,W/2,58,W-40,15,"#fff",800);
    ctx.save();spots.forEach((s2,i)=>{
     ctx.fillStyle=G.found[s2.k]?"#2e9e5b":"rgba(255,255,255,.35)";
-    ctx.beginPath();ctx.arc(W/2+(i-(spots.length-1)/2)*17,H*.125,5,0,7);ctx.fill()});ctx.restore();
-   ttSpeech(S,W*.09,H*.155,W*.82,G.speech,a.n);
-   /* avatar alive, centre of his country */
-   ttAvatarChar(S,d.id,W*.5,H*.95,H*.46,G.mood,S.t);
-   /* living objects to discover */
+    ctx.beginPath();ctx.arc(W/2+(i-(spots.length-1)/2)*16,74,4.5,0,7);ctx.fill()});ctx.restore();
+   const bubY=86,bubX=W*.07,bubW=W*.86;
+   const bubH=ttSpeech(S,bubX,bubY,bubW,G.speech,a.n);
+   const mission=spots.find(s2=>s2.k==="mission");
+   mission.y=Math.min(.53,(bubY+bubH+28+R)/H);
+   /* avatar alive, centre of his country, head below the mission hotspot */
+   ttAvatarChar(S,d.id,W*.5,H*.985,H*.40,G.mood,S.t);
+   /* living objects to discover: small, around the scene, clear of bubble+face */
    for(const s2 of spots){const x=s2.x*W,y=s2.y*H;
     G.bounce[s2.k]=Math.max(0,(G.bounce[s2.k]||0)-dt*2.2);
-    const pulse=1+Math.sin(S.t*3.6+s2.x*9)*.06+(G.bounce[s2.k]||0)*.35;
-    ctx.save();ctx.translate(x,y+Math.sin(S.t*2+s2.y*7)*4);ctx.scale(pulse,pulse);
-    ctx.fillStyle=G.active===s2.k?"rgba(246,212,124,.34)":"rgba(8,12,22,.68)";
-    ctx.beginPath();ctx.arc(0,0,34,0,7);ctx.fill();
-    ctx.strokeStyle=G.found[s2.k]?"#2e9e5b":"#f6d47c";ctx.lineWidth=3;
-    ctx.beginPath();ctx.arc(0,0,34,0,7);ctx.stroke();
-    ttIcon(S,s2.icon,0,0,46,s2.k==="red"?"#ff9a8a":s2.k==="mission"?"#ffe9a8":"#f6d47c");
-    if(G.found[s2.k]){ctx.fillStyle="#2e9e5b";ctx.beginPath();ctx.arc(26,-26,11,0,7);ctx.fill();
-     ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.lineCap="round";ctx.beginPath();
-     ctx.moveTo(20,-26);ctx.lineTo(24,-21);ctx.lineTo(32,-31);ctx.stroke()}
+    const pulse=1+Math.sin(S.t*3.6+s2.x*9)*.05+(G.bounce[s2.k]||0)*.3;
+    ctx.save();ctx.translate(x,y+Math.sin(S.t*2+s2.y*7)*3);ctx.scale(pulse,pulse);
+    ctx.fillStyle=G.active===s2.k?"rgba(246,212,124,.4)":"rgba(8,12,22,.72)";
+    ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();
+    ctx.strokeStyle=G.found[s2.k]?"#2e9e5b":"#f6d47c";ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.stroke();
+    ttIcon(S,s2.icon,0,0,R*1.25,s2.k==="red"?"#ff9a8a":s2.k==="mission"?"#ffe9a8":"#f6d47c");
+    if(G.found[s2.k]){ctx.fillStyle="#2e9e5b";ctx.beginPath();ctx.arc(R*.78,-R*.78,8.5,0,7);ctx.fill();
+     ctx.strokeStyle="#fff";ctx.lineWidth=2.4;ctx.lineCap="round";ctx.beginPath();
+     ctx.moveTo(R*.78-4,-R*.78);ctx.lineTo(R*.78-1,R*.78*-1+3.5);ctx.lineTo(R*.78+4.5,-R*.78-4);ctx.stroke()}
     ctx.restore()}
    if(Object.keys(G.found).length===spots.length)
-    S.text("عرفت دولتك… يلا على السكريبت",W/2,H*.9,19,"#8fe6b0");
+    S.fit("\u0639\u0631\u0641\u062a \u062f\u0648\u0644\u062a\u0643\u2026 \u064a\u0644\u0627 \u0639\u0644\u0649 \u0627\u0644\u0633\u0643\u0631\u064a\u0628\u062a",W/2,H-10,W-30,17,"#8fe6b0");
+   /* speech bubble on TOP of everything */
+   ttSpeech(S,bubX,bubY,bubW,G.speech,a.n);
   }})}
 
 /* ---------------- culture: banners in the festival ---------------- */
@@ -1802,10 +1815,12 @@ function ttMountCul(){
    save();GS.culI++;setTimeout(render,2100)},
   draw(S,dt){const ctx=S.ctx,W=S.W(),H=S.H();
    S.cover(bg);ctx.fillStyle="rgba(6,10,20,.3)";ctx.fillRect(0,0,W,H);
-   ttAvatarChar(S,id,W*.5,H*.56,H*.4,G.mood==="idle"?"nod":G.mood,S.t);
-   S.text("لعبة مين دي؟",W/2,H*.09,30,"#f6d47c");
-   S.text(d.game,W/2,H*.09+40,26,"#fff");
-   S.wrap(d.gameD,W/2,H*.09+74,W*.86,16,"#e8e2d2",23);
+   ctx.fillStyle="rgba(8,12,22,.78)";S.rr(W*.06,14,W*.88,H*.295,18);ctx.fill();
+   ctx.strokeStyle="rgba(232,185,62,.55)";ctx.lineWidth=1.6;S.rr(W*.06,14,W*.88,H*.295,18);ctx.stroke();
+   S.fit("لعبة مين دي؟",W/2,52,W*.8,27,"#f6d47c");
+   S.fit(d.game,W/2,86,W*.8,24,"#fff");
+   S.wrap(d.gameD,W/2,114,W*.8,15.5,"#e8e2d2",22);
+   ttAvatarChar(S,id,W*.5,H*.625,H*.30,G.mood==="idle"?"nod":G.mood,S.t);
    opts.forEach((o,j)=>{const x=W*(.86-j*.24),y=H*.66,bw=W*.2,bh=H*.24;
     G.wave[j]=Math.sin(S.t*3+j*1.4)*4;
     ctx.save();ctx.translate(x,y);
@@ -1816,9 +1831,9 @@ function ttMountCul(){
     S.rr(-bw/2,G.wave[j]*.4,bw,bh*.72,14);ctx.fill();
     ctx.strokeStyle=picked?"#fff":"rgba(232,185,62,.75)";ctx.lineWidth=picked?4:2;
     S.rr(-bw/2,G.wave[j]*.4,bw,bh*.72,14);ctx.stroke();
-    ctx.font="44px sans-serif";ctx.textAlign="center";
+    ctx.font=Math.min(40,bw*.55)+"px sans-serif";ctx.textAlign="center";
     ctx.fillText(byId(o).f,0,bh*.34+G.wave[j]*.4);
-    S.text(byId(o).n,0,bh*.58+G.wave[j]*.4,16,"#fff");
+    S.fit(byId(o).n,0,bh*.58+G.wave[j]*.4,bw-8,15,"#fff");
     ctx.restore()});
   }})}
 /* ---------------- delivery route ---------------- */
@@ -2184,7 +2199,25 @@ function wizCopy(){const el=document.querySelector("#wizdecl");
 
 .chip{background:rgba(10,16,30,.85);color:var(--gold);border:1.6px solid rgba(232,185,62,.65);
   border-radius:999px;padding:10px 18px;font-family:inherit;font-weight:900;font-size:15px;cursor:pointer}
- input[type=range]{accent-color:#e8b93e;height:34px}`;
+ input[type=range]{accent-color:#e8b93e;height:34px}
+/* v13 mobile layout: nothing clipped, nothing covering text */
+header{gap:5px;padding:0 8px}
+header .logo{width:34px;height:34px;font-size:14px}
+header .ht{font-size:clamp(12px,3.8vw,17px)}
+header .chip{padding:4px 8px;font-size:12px}
+.c7sticker{font-size:clamp(14px,4.2vw,17px);padding:9px 13px;max-width:66%;line-height:1.35;text-align:right}
+.c7sit{top:88px;right:16px;left:16px}
+.c7sit h3{font-size:clamp(17px,5vw,21px)}
+.c7sit p{font-size:clamp(19px,5.6vw,23px)}
+.c7m span{font-size:10px}
+.c7av{width:84px;max-height:150px}
+.c7av.free{width:112px;max-height:200px}
+.c7bubble{padding:12px 15px;min-width:0}
+.c7bubble p{font-size:clamp(16px,4.8vw,19px);overflow-wrap:break-word}
+.c7bubble.small p{font-size:15px}
+.btn{overflow-wrap:break-word}
+h2.big{font-size:clamp(24px,7.5vw,34px);overflow-wrap:break-word}
+@media (max-width:380px){.c7badge{top:54px;font-size:13px}.c7sit{top:84px}}`;
  document.head.appendChild(st);
  SCENES.home=scHome11;SCENES.del=scDel11;SCENES.place=scPlace11;
  SCENES.trainer=scTrainer11;SCENES.league=scTrainer11;
