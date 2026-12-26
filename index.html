@@ -1,6 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ten Ten — شفرة البريكس | محاكاة كاملة</title>
+<title>Ten Ten v19 — شفرة البريكس | محاكاة كاملة</title>
 <meta name="description" content="لعبة محاكاة بريكس للشباب: وفود وتفاوض وثقافة ومنتج محلي وخرائط حية">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -3226,4 +3226,268 @@ function tt17Mount(){const play=$("#tt17play");if(!play||!sim)return;
  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.tagName==="IMG"){n.draggable=false;n.setAttribute("draggable","false")}lock(n)}})))
   .observe(document.body,{childList:true,subtree:true});
 })();
+
+/* ===== Ten Ten v19: local account, avatar world map, modes, leaderboard, harder sim ===== */
+(function(){
+const LS={acc:"tenten19_accounts",ses:"tenten19_session",board:"tenten19_board",guest:"tenten19_guest"};
+const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"null")??d}catch(e){return d}};
+const jset=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let session=jget(LS.ses,null); // {name,guest}
+let selCountry=null, authMode="login", authErr="";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function hashPw(salt,pw){
+ try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+"::"+pw));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+ catch(e){let h=5381;const s=salt+pw;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return "f"+h.toString(16)}}
+function freshState(){return JSON.parse(JSON.stringify(DEF))}
+function loadState(st){const keep=st||freshState();Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,freshState(),keep);
+ if(!S.meters)S.meters={eco:55,food:55,energy:55,trust:55};if(!S.done)S.done={}}
+function persistAccount(){
+ if(!session)return;
+ if(session.guest){jset(LS.guest,S);return}
+ const acc=jget(LS.acc,{});if(acc[session.name]){acc[session.name].state=JSON.parse(JSON.stringify(S));jset(LS.acc,acc)}}
+/* intercept the game's own save() writes to keep each account separate */
+const _setItem=localStorage.setItem.bind(localStorage);
+localStorage.setItem=function(k,v){_setItem(k,v);if(k==="code11v6")persistAccount()};
+window.tt19AuthMode=m=>{authMode=m;authErr="";render()};
+window.tt19Guest=()=>{session={name:"ضيف",guest:true};jset(LS.ses,session);loadState(jget(LS.guest,null));selCountry=null;go("del")};
+window.tt19Logout=()=>{persistAccount();authMode="login";authErr="";session=null;localStorage.removeItem(LS.ses);selCountry=null;go("login")};
+window.tt19Submit=async()=>{
+ const name=($("#tt19name")?.value||"").trim(),pw=$("#tt19pw")?.value||"";
+ if(name.length<2){authErr="اكتب اسم لاعب من حرفين على الأقل";render();return}
+ if(pw.length<4){authErr="كلمة السر ٤ حروف أو أرقام على الأقل";render();return}
+ const acc=jget(LS.acc,{});
+ if(authMode==="create"){
+  if(acc[name]){authErr="الاسم ده موجود على الجهاز — ادخل بيه أو اختار اسم تاني";render();return}
+  const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+  acc[name]={salt,hash:await hashPw(salt,pw),state:freshState(),created:Date.now()};jset(LS.acc,acc);
+ }else{
+  if(!acc[name]){authErr="مفيش حساب بالاسم ده على الجهاز — اعمل حساب جديد";render();return}
+  if(await hashPw(acc[name].salt,pw)!==acc[name].hash){authErr="كلمة السر غلط — جرّب تاني";render();return}
+ }
+ session={name,guest:false};jset(LS.ses,session);loadState(acc[name].state);selCountry=null;go("del")};
+function scLogin19(){
+ return `<div class="scene tt19login"><img class="tt19bg" src="${IMG.hero}"><div class="tt19shade"></div>
+ <div class="tt19card">
+  <div class="tt19logo">TT</div><h1>Ten <b>Ten</b></h1>
+  <p class="tt19slogan">هنا لا تُلعب اللعبة… هنا تُكتب قواعدها</p>
+  <div class="tt19tabs">
+   <button class="${authMode==="login"?"on":""}" onclick="tt19AuthMode('login')">دخول</button>
+   <button class="${authMode==="create"?"on":""}" onclick="tt19AuthMode('create')">حساب جديد</button></div>
+  <label>اسم اللاعب<input id="tt19name" autocomplete="username" maxlength="24" placeholder="اسمك في القمة"></label>
+  <label>كلمة السر<input id="tt19pw" type="password" autocomplete="${authMode==="create"?"new-password":"current-password"}" placeholder="••••••"
+   onkeydown="if(event.key==='Enter')tt19Submit()"></label>
+  ${authErr?`<p class="tt19err">${esc(authErr)}</p>`:""}
+  <button class="btn tt19main" onclick="tt19Submit()">${authMode==="create"?"اعمل حسابي وادخل الخريطة":"ادخل الخريطة"}</button>
+  <button class="btn ghost" onclick="tt19Guest()">العب كضيف</button>
+  <p class="tt19note">حسابك وتقدمك محفوظين على هذا الجهاز فقط — من غير خادم ولا مزامنة.</p>
+  <button class="chip" onclick="go('board')">لوحة المتصدرين</button>
+ </div></div>`}
+/* ---- world map with free avatars standing on their countries ---- */
+Object.assign(CENT,{BLR:[53,28],BOL:[-17,-65],CUB:[21,-78],KAZ:[48,67],MYS:[4,102],NGA:[9,8],THA:[15,101],UGA:[1,32],UZB:[41,64],VNM:[16,108]});
+const OFF={BRA:[-6,-34],RUS:[0,-16],IND:[26,26],CHN:[10,-8],ZAF:[-26,-72],EGY:[-22,-4],ARE:[30,-18],ETH:[-24,6],IRN:[16,-14],IDN:[6,-30],SAU:[-14,30],
+ BLR:[-18,-14],BOL:[-20,16],CUB:[-24,-12],KAZ:[0,-20],MYS:[18,18],NGA:[-20,10],THA:[20,-6],UGA:[18,20],UZB:[-20,-16],VNM:[24,8]};
+function map19(){
+ const vb={x:225,y:0,w:730,h:470};
+ const cls=id=>MEMBERS.includes(id)?"member":PARTNERS.includes(id)?"partner":id==="SAU"?"invited":"land";
+ const paths=Object.entries(WORLD).map(([id,d])=>`<path class="${cls(id)} ${selCountry===id?"sel":""}" d="${d}"><title>${id}</title></path>`).join("");
+ const [ex,ey]=proj(...CENT.EGY);
+ const arcs=MEMBERS.filter(id=>id!=="EGY").map(id=>{const[x,y]=proj(...CENT[id]);
+  const mx=(ex+x)/2,my=Math.min(ey,y)-Math.hypot(x-ex,y-ey)*.3;
+  return `<path class="arc" d="M${ex},${ey} Q${mx},${my} ${x},${y}"/><circle class="pulse" r="3.5"><animateMotion dur="${3.5+((x+y)%3)}s" repeatCount="indefinite" path="M${ex},${ey} Q${mx},${my} ${x},${y}"/></circle>`}).join("");
+ const pins=C.map(c=>{const ll=CENT[c.id];if(!ll)return"";const[x,y]=proj(...ll);
+  const px=(x-vb.x)/vb.w*100,py=(y-vb.y)/vb.h*100,[ox,oy]=OFF[c.id]||[0,0];
+  const member=MEMBERS.includes(c.id),sau=c.id==="SAU";
+  return `<span class="tt19dot ${member?"m":sau?"s":"p"}" style="left:${px}%;top:${py}%"></span>
+  <button class="tt19av ${member?"member":sau?"invited":"partner"} ${selCountry===c.id?"sel":""}"
+   style="left:calc(${px}% + ${ox}px);top:calc(${py}% + ${oy}px)" onclick="tt19Pick('${c.id}')"
+   aria-label="${esc(c.n)}"><img src="${ttPose(c.id,"welcome")}" alt="">${member||sau?`<span>${esc(c.n)}</span>`:""}</button>`}).join("");
+ const sel=selCountry?byId(selCountry):null;
+ const status=sel?(MEMBERS.includes(sel.id)?"عضو كامل":sel.id==="SAU"?"مدعوة — عضويتها غير محسومة":"شريك بلا حق فيتو"):"";
+ return `<div class="tt19mapwrap"><img class="tt19mapbg" src="${IMG.hero}"><div class="tt19mapshade"></div>
+  <svg viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" preserveAspectRatio="none" aria-label="خريطة العالم">${paths}${arcs}</svg>
+  ${pins}
+  <div class="tt19legend"><span><i class="g"></i>عضو</span><span><i class="t"></i>شريك</span><span><i class="v"></i>السعودية مدعوة</span></div>
+  ${sel?`<div class="tt19preview"><img src="${ttPose(sel.id,"welcome")}">
+    <div><b>${esc(AV[sel.id].n)} · ${sel.f} ${esc(sel.n)}</b><small>${status}</small>
+    <p>${esc(SCR[sel.id].opp[0])}</p></div>
+    <button class="c7next" onclick="tt19Confirm()">أكّد الوفد</button></div>`
+   :`<div class="tt19hint">دوس على شخصية أي دولة… وبعدين أكّد وفدك</div>`}
+ </div>`}
+window.tt19Pick=id=>{if(selCountry===id){tt19Confirm();return}selCountry=id;render()};
+window.tt19Confirm=()=>{if(!selCountry)return;S.del=selCountry;S.done.del=true;save();go("place")};
+function scDel19(){
+ return `<div class="scene tt19scene">
+  <div class="tt19top"><div><h2>اختر <b>وفدك</b></h2><p>أهلًا ${esc(session?session.name:"ضيف")} — العالم قدامك</p></div>
+  <div class="tt19topbtns"><button class="chip" onclick="go('board')">المتصدرين</button>
+  <button class="chip" onclick="tt19Logout()">خروج</button></div></div>
+  ${map19()}</div>`}
+/* ---- place / difficulty modes ---- */
+PATHS.free={n:"حر",mins:0,dels:11,team:"١",rounds:7,goal:"تجربة حرة: أصعب ضغط وموارد أندر",out:"نتيجة على لوحة المتصدرين",
+ phases:[["أجندة كاملة",0],["عرض ثنائي",0],["قمة ونتيجة",0]]};
+const DIFF={school:{start:60,gain:1,loss:.85,delay:2,mult:1,label:"أسهل — للتعلم"},
+ youth:{start:55,gain:.95,loss:1,delay:3,mult:1.15,label:"متوازن"},
+ uni:{start:50,gain:.9,loss:1.15,delay:4,mult:1.35,label:"صعب — عواقب مؤجلة أقوى"},
+ free:{start:48,gain:.88,loss:1.25,delay:5,mult:1.5,label:"الأصعب — جرّب بنفسك"}};
+window.tt19Mode=m=>{const d=DIFF[m];S.mode=m;S.round=0;S.offer=0;
+ S.meters={eco:d.start,food:d.start,energy:d.start,trust:d.start};
+ S.tt19={run:Date.now().toString(36)+Math.random().toString(36).slice(2,6),pending:null,shockDone:false,recorded:false,decisions:0};
+ save();go("file")};
+function scPlace19(){if(!S.del)return scDel19();const d=byId(S.del),a=AV[d.id];
+ const places=[["uni","جامعة","محاكاة كاملة · ضغط عالٍ"],["youth","مركز شباب","توازن وتحالفات"],
+  ["school","مدرسة","بداية أهدى · تعلّم أسرع"],["free","حر","أجرّب بنفسي · الأصعب"]];
+ return `<div class="scene tt19scene"><div class="avline"><img src="${ttPose(d.id,"welcome")}" alt="${esc(a.n)}">
+  <div><b>${esc(a.n)} · ${d.f} ${esc(d.n)}</b><small>${esc(a.tr)}</small>
+  <p>اختر ساحة اللعب. كل وضع له صعوبته ونقاطه.</p></div></div>
+  <div class="tt19modes">${places.map(p=>`<button onclick="tt19Mode('${p[0]}')">
+   <b>${p[1]}</b><small>${p[2]}</small><span>${DIFF[p[0]].label}</span></button>`).join("")}</div>
+  <button class="btn ghost" onclick="go('del')">غيّر الدولة من الخريطة</button></div>`}
+/* ---- harder, linked simulation ---- */
+const _applyFx=applyFx;
+applyFx=function(fx){
+ const d=DIFF[S.mode]||DIFF.youth,adj={};
+ for(const k in fx){let v=fx[k];
+  if(v>0)v=Math.max(1,Math.round(v*d.gain*(S.meters[k]>=75?.55:S.meters[k]>=65?.8:1))); /* diminishing returns */
+  else if(v<0)v=-Math.max(1,Math.round(-v*d.loss));
+  adj[k]=v}
+ _applyFx(adj);
+ if(!S.tt19)S.tt19={run:"legacy",pending:null,shockDone:false,recorded:false,decisions:0};
+ S.tt19.decisions=(S.tt19.decisions||0)+1;
+ const weakest=Object.entries(S.meters).sort((a,b)=>a[1]-b[1])[0][0];
+ S.tt19.pending={meter:weakest,amount:-d.delay,atRound:(S.round||0)+1};
+};
+const LESSONS={eco:"الدرس: النمو اللي ما يوصلش للناس ما بيكملش.",food:"الدرس: الأمن الغذائي سيادة، مش سلعة بس.",
+ energy:"الدرس: الطاقة الرخيصة النهارده ممكن تبقى غالية بكرة.",trust:"الدرس: الثقة عملة… بتتصرف أسرع ما بتتبني."};
+function tt19BeforeRender(){
+ if(!session&&cur!=="login"&&cur!=="board")cur="login";
+ if(cur==="neg"&&S.tt19&&S.tt19.pending&&S.round>=S.tt19.pending.atRound){
+  const p=S.tt19.pending;S.tt19.pending=null;
+  S.meters[p.meter]=Math.max(0,S.meters[p.meter]+p.amount);save();
+  setTimeout(()=>toast("عاقبة مؤجلة: "+LESSONS[p.meter]),350)}
+}
+function tt19AfterRender(){
+ /* surprise linked shock once per run, mid-agenda */
+ if(cur==="neg"&&S.del&&S.tt19&&!S.tt19.shockDone&&S.round>=2&&S.round<myRounds().length){
+  S.tt19.shockDone=true;
+  const shocks=[["eco","صدمة سوق: عملتك اهتزت والبورصة نزلت"],["food","صدمة غذاء: شحنة اتأخرت والأسعار ولعت"],
+   ["energy","صدمة طاقة: خط إمداد اتعطل أسبوع"],["trust","صدمة ثقة: تسريب إعلامي هز الشارع"]];
+  const seed=[...String(S.tt19.run+S.del)].reduce((a,c)=>a+c.charCodeAt(0),0);
+  const [meter,txt]=shocks[seed%shocks.length];
+  S.meters[meter]=Math.max(0,S.meters[meter]-4);save();
+  const sit=document.querySelector(".c7sit");
+  if(sit)sit.insertAdjacentHTML("beforeend",`<p class="tt19shock">${txt} — المؤشر نزل ٤. قرارك الجاي لازم يعالجها.</p>`);
+  const m=document.querySelector(".c7meters");if(m)m.outerHTML=ttMetersStrip();
+ }
+ /* record leaderboard result once at the final summit scene */
+ if(cur==="neg"&&S.del&&S.tt19&&!S.tt19.recorded&&S.round>=myRounds().length&&S.offer>=1){
+  S.tt19.recorded=true;
+  const vals=Object.values(S.meters),avg=vals.reduce((a,b)=>a+b,0)/4;
+  const min=Math.min(...vals),spread=Math.max(...vals)-min;
+  const points=Math.max(0,Math.round((avg*8+min*5-spread*3)*(DIFF[S.mode]?.mult||1)));
+  const board=jget(LS.board,[]);
+  board.push({name:session?session.name:"ضيف",guest:!!session?.guest,country:byId(S.del).n,del:S.del,
+   mode:PATHS[S.mode]?.n||S.mode,points,avg:Math.round(avg),date:new Date().toISOString()});
+  board.sort((a,b)=>b.points-a.points);jset(LS.board,board.slice(0,50));
+  S.tt19.lastPoints=points;save();
+  const btns=document.querySelector(".c7btns");
+  if(btns)btns.insertAdjacentHTML("afterbegin",
+   `<div class="tt19score">نقاطك في الجولة: <b>${points}</b> — اتسجلت في لوحة المتصدرين</div>
+    <button class="btn" onclick="go('board')">شوف ترتيبك</button>
+    <button class="btn ghost" onclick="tt19Share()">شارك نتيجتي</button>`);
+ }
+}
+window.tt19Share=async()=>{
+ const txt=`Ten Ten — هنا لا تُلعب اللعبة… هنا تُكتب قواعدها\n${session?session.name:"ضيف"} · ${S.del?byId(S.del).n:""} · ${PATHS[S.mode]?.n||""} · ${S.tt19?.lastPoints??""} نقطة\nhttps://ezaby.github.io/code11/?v=19`;
+ try{if(navigator.share){await navigator.share({title:"Ten Ten",text:txt});return}}catch(e){}
+ try{await navigator.clipboard.writeText(txt);toast("اتنسخت نتيجتك — الصقها في أي حتة")}catch(e){toast(txt)}};
+/* ---- leaderboard ---- */
+function scBoard19(){
+ const board=jget(LS.board,[]).slice(0,10);
+ const medal=i=>i===0?"١":i===1?"٢":i===2?"٣":String(i+1);
+ return `<div class="scene tt19scene"><h2 class="big">لوحة <b>المتصدرين</b></h2>
+ <p class="sub">أقوى ١٠ نتائج على هذا الجهاز — حسابات وضيوف وجلسات.</p>
+ ${board.length?`<div class="tt19board">${board.map((r,i)=>`<div class="tt19row ${i===0?"first":""}">
+   <span class="tt19rank">${medal(i)}</span>
+   ${r.del?`<img src="${ttPose(r.del,i===0?"celebrate":"welcome")}">`:""}
+   <div><b>${esc(r.name)}${r.guest?" (ضيف)":""}</b>
+   <small>${esc(r.country)} · ${esc(r.mode)} · ${new Date(r.date).toLocaleDateString("ar-EG")}</small></div>
+   <strong>${r.points}</strong></div>`).join("")}</div>`
+ :`<div class="card" style="text-align:center"><p style="font-weight:900">لسه مفيش نتائج. أول اسم هنا ممكن يبقى اسمك.</p></div>`}
+ <button class="btn" onclick="go('${session?"del":"login"}')">${session?"العب جولة جديدة":"ادخل والعب"}</button>
+ ${S.tt19?.lastPoints!=null?`<button class="btn ghost" onclick="tt19Share()">شارك نتيجتي</button>`:""}</div>`}
+/* ---- home gets player + board + logout ---- */
+const _scHome11=scHome11;
+function scHome19(){
+ return `<div class="tt19homebar"><span>اللاعب: <b>${esc(session?session.name:"ضيف")}</b></span>
+  <button class="chip" onclick="go('board')">المتصدرين</button>
+  <button class="chip" onclick="tt19Logout()">تبديل حساب</button></div>`+_scHome11()}
+SCENES.login=scLogin19;SCENES.del=scDel19;SCENES.place=scPlace19;SCENES.board=scBoard19;SCENES.home=scHome19;
+ICONS.board='<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>';
+if(!NAV.some(n=>n[0]==="board"))NAV.push(["board","المتصدرين"]);
+if(!MODES.some(m=>m[0]==="free"))MODES.push(["free","حر"]);
+const _render19=render;
+render=function(){tt19BeforeRender();_render19();tt19AfterRender()};
+/* styles */
+const st=document.createElement("style");st.textContent=`
+.tt19scene{padding-top:2px}.tt19login{position:relative;min-height:calc(100dvh - 170px);display:grid;place-items:center;border-radius:26px;overflow:hidden}
+.tt19bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.tt19shade{position:absolute;inset:0;background:linear-gradient(rgba(4,7,14,.35),rgba(4,7,14,.88))}
+.tt19card{position:relative;width:min(94%,390px);text-align:center;padding:16px 18px;border:1px solid rgba(246,212,124,.45);border-radius:26px;background:rgba(7,11,20,.78);backdrop-filter:blur(10px)}
+.tt19logo{width:48px;height:48px;margin:auto;border:3px solid var(--gold);border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:900;color:var(--gold)}
+.tt19card h1{margin:6px 0 0;font-size:36px;line-height:1}.tt19card h1 b{color:var(--gold)}
+.tt19slogan{font-weight:900;color:#f6d47c;margin:8px 0 16px}
+.tt19tabs{display:flex;gap:6px;background:rgba(255,255,255,.08);padding:5px;border-radius:16px;margin-bottom:14px}
+.tt19tabs button{flex:1;padding:11px;border-radius:12px;font-weight:900;color:var(--mut)}.tt19tabs button.on{background:var(--gold);color:#1a1204}
+.tt19card label{display:block;text-align:right;font-weight:900;margin:10px 0}
+.tt19card input{width:100%;margin-top:5px;padding:12px;border-radius:16px;border:1.5px solid var(--line);background:#0b1120;color:#fff;font:inherit;font-weight:800}
+.tt19card input:focus{outline:2px solid var(--gold)}
+.tt19err{color:#ff9a8a;font-weight:900}.tt19main{font-size:20px;padding:17px}.tt19note{color:var(--mut);font-weight:800;font-size:13px}
+.tt19top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.tt19top h2{margin:0;font-size:34px}.tt19top h2 b{color:var(--gold)}
+.tt19top p{margin:2px 0 10px;color:var(--mut);font-weight:800}.tt19topbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tt19mapwrap{position:relative;height:min(66dvh,620px);min-height:430px;border-radius:26px;overflow:hidden;border:1px solid rgba(246,212,124,.4);background:#07101f;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.tt19mapbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.34}
+.tt19mapshade{position:absolute;inset:0;background:radial-gradient(circle at 55% 38%,transparent,rgba(3,7,15,.72) 78%)}
+.tt19mapwrap svg{position:absolute;inset:0;width:100%;height:100%}
+.tt19mapwrap .land{fill:rgba(70,92,128,.5);stroke:rgba(170,200,240,.35);stroke-width:1}
+.tt19mapwrap .member{fill:rgba(232,185,62,.72);stroke:#f6d47c;stroke-width:1.6}
+.tt19mapwrap .partner{fill:rgba(62,198,184,.55);stroke:#3ec6b8;stroke-width:1.3}
+.tt19mapwrap .invited{fill:rgba(150,120,220,.6);stroke:#b9a5f2;stroke-width:1.5;stroke-dasharray:5 4}
+.tt19mapwrap .sel{stroke:#fff;stroke-width:3;filter:drop-shadow(0 0 8px #f6d47c)}
+.tt19dot{position:absolute;width:9px;height:9px;border-radius:50%;transform:translate(-50%,-50%);background:#fff;box-shadow:0 0 0 3px rgba(232,185,62,.55);z-index:2}
+.tt19dot.p{background:#bff5ee;box-shadow:0 0 0 3px rgba(62,198,184,.45)}.tt19dot.s{background:#e4dcff;box-shadow:0 0 0 3px rgba(150,120,220,.5)}
+.tt19av{position:absolute;z-index:3;transform:translate(-50%,-92%);display:flex;flex-direction:column;align-items:center;gap:0;padding:0;background:none}
+.tt19av img{height:46px;width:auto;filter:drop-shadow(0 8px 8px rgba(0,0,0,.65));pointer-events:none}
+.tt19av.partner img{height:29px;opacity:.94}.tt19av.invited img{height:42px}
+.tt19av span{font-size:10.5px;font-weight:900;line-height:1.15;color:#fff;background:rgba(5,9,17,.72);padding:2px 7px;border-radius:99px;white-space:nowrap;text-shadow:0 1px 4px #000}
+.tt19av.partner span{font-size:9px;padding:1px 5px;color:#c9fff8}
+.tt19av.sel img{height:66px;filter:drop-shadow(0 0 14px rgba(246,212,124,.95))}
+.tt19av.sel span{background:var(--gold);color:#1a1204;font-size:12px}
+.tt19legend{pointer-events:none;position:absolute;top:10px;inset-inline-start:10px;z-index:4;display:flex;gap:10px;background:rgba(5,9,17,.72);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:900}
+.tt19legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px}.tt19legend .g{background:#e8b93e}.tt19legend .t{background:#3ec6b8}.tt19legend .v{background:#9678dc}
+.tt19hint{pointer-events:none;position:absolute;left:14px;right:14px;bottom:14px;z-index:4;text-align:center;font-weight:900;background:rgba(5,9,17,.78);border:1px solid rgba(246,212,124,.4);border-radius:16px;padding:13px}
+.tt19preview{position:absolute;left:12px;right:12px;bottom:12px;z-index:5;display:flex;align-items:center;gap:12px;background:rgba(6,10,19,.9);border:1.5px solid var(--gold);border-radius:22px;padding:10px 14px;backdrop-filter:blur(8px)}
+.tt19preview img{height:82px;width:auto;filter:drop-shadow(0 8px 8px rgba(0,0,0,.6))}
+.tt19preview div{flex:1;min-width:0}.tt19preview b{font-size:19px}.tt19preview small{display:block;color:var(--gold);font-weight:900}
+.tt19preview p{margin:3px 0 0;font-weight:800;line-height:1.45}.tt19preview .c7next{flex:none;padding:15px 18px}
+.tt19modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.tt19modes button{text-align:right;padding:20px 16px;border-radius:22px;border:1.5px solid var(--line);background:linear-gradient(160deg,#16203a,#0b1120);color:#fff}
+.tt19modes b{display:block;font-size:25px;color:var(--gold)}.tt19modes small{display:block;font-weight:800;margin:5px 0}
+.tt19modes span{font-size:12.5px;font-weight:900;color:#9fe8dc}
+.tt19board{display:flex;flex-direction:column;gap:9px;margin:14px 0}
+.tt19row{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:20px;background:rgba(16,22,35,.9)}
+.tt19row.first{border-color:var(--gold);background:linear-gradient(120deg,rgba(232,185,62,.28),rgba(16,22,35,.95));box-shadow:0 10px 30px rgba(232,185,62,.22)}
+.tt19row img{height:58px;width:auto}.tt19row div{flex:1;min-width:0}.tt19row small{display:block;color:var(--mut);font-weight:800}
+.tt19row strong{font-size:27px;color:var(--gold)}.tt19rank{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:50%;background:#1b2742;font-weight:900}
+.tt19row.first .tt19rank{background:var(--gold);color:#1a1204;font-size:20px}
+.tt19homebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.tt19homebar span{flex:1;font-weight:900}
+.tt19shock{color:#ffb1a4!important;font-weight:900}.tt19score{font-weight:900;font-size:19px;text-align:center;background:rgba(6,10,19,.85);border:1.5px solid var(--gold);border-radius:16px;padding:12px}
+.tt19score b{color:var(--gold);font-size:26px}
+@media(max-width:430px){.tt19mapwrap{min-height:520px;height:66dvh}.tt19av img{height:42px}.tt19av.partner img{height:26px}
+ .tt19av span{font-size:9px}.tt19preview img{height:64px}.tt19preview p{font-size:13.5px}.tt19modes b{font-size:21px}}
+`;
+document.head.appendChild(st);
+if(session){loadState(session.guest?jget(LS.guest,null):(jget(LS.acc,{})[session.name]?.state));cur="del"}
+else cur="login";
+render();
+})();
+
 </script></body></html>
