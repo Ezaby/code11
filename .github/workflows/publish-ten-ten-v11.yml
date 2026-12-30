@@ -1,4 +1,4 @@
-name: Publish Ten Ten v10
+name: Publish Ten Ten v11
 on:
   push:
     paths:
@@ -34,10 +34,10 @@ jobs:
           rm -rf dawlati
           mkdir -p dawlati
           cp -a "$src"/. dawlati/
-          rm -f ten-ten-pwa.zip .github/workflows/publish-ten-ten-v10.yml
+          rm -f ten-ten-pwa.zip .github/workflows/publish-ten-ten-v11.yml
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A dawlati ten-ten-pwa.zip .github/workflows/publish-ten-ten-v10.yml
+          git add -A dawlati ten-ten-pwa.zip .github/workflows/publish-ten-ten-v11.yml
           git status --short
-          git commit -m 'نشر Ten Ten v10'
+          git commit -m 'نشر Ten Ten v11'
           git push
